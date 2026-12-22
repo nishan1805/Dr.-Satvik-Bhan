@@ -1,0 +1,14 @@
+project_id = "upsc-coaching-center"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]
+
+[db]
+port = 54322
+
+[studio]
+port = 54323
+
+[auth]
+enable_signup = false

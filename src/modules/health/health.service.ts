@@ -1,0 +1,17 @@
+import { healthResponseSchema, type HealthResponse } from "@/schemas";
+import { ERROR_CODES, HEALTHY_STATUS, HTTP_STATUS } from "@/constants";
+import { AppError } from "@/lib/errors";
+import { HEALTH_MESSAGES } from "@/messages";
+import { readProbeTime } from "./health.repository";
+
+/** Builds and validates the health response before it leaves the service. */
+export function getHealth(): HealthResponse {
+  const result = healthResponseSchema.safeParse({
+    status: HEALTHY_STATUS,
+    time: readProbeTime(),
+  });
+  if (!result.success) {
+    throw new AppError(ERROR_CODES.internal, HEALTH_MESSAGES.invalidResponse, HTTP_STATUS.internal);
+  }
+  return result.data;
+}

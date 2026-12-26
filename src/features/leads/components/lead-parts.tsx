@@ -6,7 +6,6 @@ import {
   Icon,
   MENU_ITEM_CLASS,
   useToast,
-  Alert,
   SearchSelect,
 } from "@/components";
 import { LEAD_STATUS_LABELS, type LeadStatus, LEAD_STATUSES } from "@/constants/enum";
@@ -80,12 +79,6 @@ export function CopyButton({ text, label, done }: { text: string; label: string;
       <Icon name="copy" className="size-3.5" />
     </button>
   );
-}
-
-/** The server's message above a form. */
-export function FormError({ message }: { message?: string }) {
-  if (!message) return null;
-  return <Alert tone="error" title={LEADS_MESSAGES.errorTitle} body={message} />;
 }
 
 export type ChosenCourse = { id: string; name: string };

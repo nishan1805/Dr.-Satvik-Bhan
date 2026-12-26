@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 import {
+  FormError,
   Button,
   DatePicker,
   Modal,
@@ -22,7 +23,6 @@ import { addDays, toLocalDate } from "@/lib/date";
 import { applyFieldErrors } from "@/lib/utils";
 import { LEADS_MESSAGES } from "@/messages";
 import { followUpSchema, type FollowUpInput, type Lead } from "@/constants/schema";
-import { FormError } from "./lead-parts";
 
 const CHANNELS = FOLLOW_UP_CHANNELS.map((value) => ({
   value,

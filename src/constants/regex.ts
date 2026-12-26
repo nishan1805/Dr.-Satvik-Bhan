@@ -63,3 +63,6 @@ export const localDigits = (phone: string) => phone.slice(DIAL_CODE.length);
 
 /** Link that opens a WhatsApp chat with a stored number. */
 export const whatsappHref = (phone: string) => `${WHATSAPP_URL}${phone.slice(1)}`;
+
+/** Where a banner may lead: a secure web address, a path on this site or a page anchor. */
+export const REDIRECT_URL = /^(https:\/\/[^\s]+|\/(?!\/)[^\s]*|#[^\s]+)$/;

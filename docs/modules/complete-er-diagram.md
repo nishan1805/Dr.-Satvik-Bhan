@@ -216,7 +216,6 @@ erDiagram
         date ends_on "nullable"
         boolean is_active
         boolean is_draft
-        int sort_order
         uuid created_by FK "nullable"
         uuid updated_by FK "nullable"
         timestamptz created_at
@@ -232,7 +231,6 @@ erDiagram
         int duration_seconds
         text channel_name "nullable"
         boolean is_visible
-        int sort_order
         uuid created_by FK "nullable"
         timestamptz created_at
         timestamptz updated_at
@@ -243,7 +241,6 @@ erDiagram
         text title
         text alt_text
         boolean is_visible
-        int sort_order
         uuid created_by FK "nullable"
         timestamptz created_at
         timestamptz updated_at

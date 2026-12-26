@@ -65,5 +65,14 @@ export const LEADS_API = {
 /** Course options for dropdowns, relative to API_V1_PATH. */
 export const COURSES_API = "/courses";
 
+/** Banner endpoints, relative to API_V1_PATH. */
+export const BANNERS_API = {
+  list: "/banners",
+  banner: (id: string) => `/banners/${id}`,
+  status: (id: string) => `/banners/${id}/status`,
+  duplicate: (id: string) => `/banners/${id}/duplicate`,
+  bulk: "/banners/bulk",
+} as const;
+
 /** Opens a WhatsApp chat; the number follows without "+". */
 export const WHATSAPP_URL = "https://wa.me/";

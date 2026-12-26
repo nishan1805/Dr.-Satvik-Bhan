@@ -5,6 +5,8 @@ const TONES = {
   neutral: "bg-neutral-soft text-subtle",
   warning: "bg-brand-soft text-follow",
   danger: "bg-danger-soft text-danger",
+  success: "bg-success-soft text-success",
+  caution: "bg-warning-soft text-warning-strong",
 } as const;
 
 export type BadgeTone = keyof typeof TONES;
@@ -16,14 +18,14 @@ export function StatusBadge({
   label,
 }: {
   tone: BadgeTone;
-  icon: string;
+  icon?: string;
   label: string;
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full py-0.5 pl-1.5 pr-2.5 text-xs font-medium ${TONES[tone]}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full py-0.5 ${icon ? "pl-1.5" : "pl-2.5"} pr-2.5 text-xs font-medium ${TONES[tone]}`}
     >
-      <Icon name={icon} />
+      {icon && <Icon name={icon} />}
       {label}
     </span>
   );

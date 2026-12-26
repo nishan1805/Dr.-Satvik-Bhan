@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm, type Resolver } from "react-hook-form";
-import { Button, TextInput } from "@/components";
+import { FormError, Button, TextInput } from "@/components";
 import { LEADS_API } from "@/constants/paths";
 import { formatPhone, localDigits } from "@/constants/regex";
 import { useLeadAction } from "@/features/leads/hooks/use-leads";
@@ -11,7 +11,7 @@ import { apiPatch } from "@/lib/api-client";
 import { applyFieldErrors } from "@/lib/utils";
 import { LEADS_MESSAGES } from "@/messages";
 import { leadDetailsSchema, type LeadDetail, type LeadDetailsInput } from "@/constants/schema";
-import { CopyButton, CourseSelect, type ChosenCourse, FormError } from "./lead-parts";
+import { CopyButton, CourseSelect, type ChosenCourse } from "./lead-parts";
 
 type FormValues = {
   fullName: string;

@@ -32,6 +32,8 @@ export const ERROR_CODES = {
   rateLimited: "RATE_LIMITED",
   network: "NETWORK_ERROR",
   unavailable: "SERVICE_UNAVAILABLE",
+  /** The user has to confirm before the request can go through. */
+  conflict: "CONFIRMATION_NEEDED",
 } as const;
 
 /** HTTP statuses used by handlers, services and the error wrapper. */
@@ -41,6 +43,7 @@ export const HTTP_STATUS = {
   unauthorized: 401,
   forbidden: 403,
   notFound: 404,
+  conflict: 409,
   tooManyRequests: 429,
   internal: 500,
   unavailable: 503,
@@ -80,4 +83,25 @@ export const DATE_RANGE_LABELS: Record<DateRange, string> = {
   month: "This month",
   "90d": "Last 90 days",
   custom: "Custom range…",
+};
+
+/** Where a banner shows. Matches the `banner_placement` database enum. */
+export const BANNER_PLACEMENTS = ["HERO", "PROMO", "POPUP"] as const;
+export type BannerPlacement = (typeof BANNER_PLACEMENTS)[number];
+
+export const BANNER_PLACEMENT_LABELS: Record<BannerPlacement, string> = {
+  HERO: "Hero",
+  PROMO: "Promo",
+  POPUP: "Popup banner",
+};
+
+/** Worked out from the flags and dates; never stored. */
+export const BANNER_STATUSES = ["ACTIVE", "SCHEDULED", "INACTIVE", "DRAFT"] as const;
+export type BannerStatus = (typeof BANNER_STATUSES)[number];
+
+export const BANNER_STATUS_LABELS: Record<BannerStatus, string> = {
+  ACTIVE: "Active",
+  SCHEDULED: "Scheduled",
+  INACTIVE: "Inactive",
+  DRAFT: "Draft",
 };

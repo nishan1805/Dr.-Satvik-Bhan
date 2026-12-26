@@ -118,15 +118,20 @@ const optionalUuid = z.uuid().optional().catch(undefined);
 const optionalDate = z.iso.date().optional().catch(undefined);
 const searchText = z.string().trim().max(SEARCH_MAX_LENGTH).default("").catch("");
 
-/** Filters of the leads list, read from the page URL; bad values fall back to defaults. */
-export const leadListQuerySchema = z.object({
+/** Page, page size and search of any list screen, read from its URL. */
+export const listQueryShape = {
   page: z.coerce.number().int().min(FIRST_PAGE_NUMBER).catch(FIRST_PAGE_NUMBER),
   pageSize: z.coerce
     .number()
     .refine((size) => (PAGE_SIZE_OPTIONS as readonly number[]).includes(size))
     .catch(DEFAULT_PAGE_SIZE),
-  status: z.enum(LEAD_STATUSES).optional().catch(undefined),
   q: searchText,
+};
+
+/** Filters of the leads list, read from the page URL; bad values fall back to defaults. */
+export const leadListQuerySchema = z.object({
+  ...listQueryShape,
+  status: z.enum(LEAD_STATUSES).optional().catch(undefined),
   course: optionalUuid,
   range: z.enum(DATE_RANGES).catch("30d"),
   from: optionalDate,

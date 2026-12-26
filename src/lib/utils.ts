@@ -52,3 +52,26 @@ export function applyFieldErrors<T extends FieldValues>(
 ): void {
   Object.entries(fields).forEach(([name, message]) => setError(name as FieldPath<T>, { message }));
 }
+
+/** The asked page, or the last one there is when it no longer exists (after a delete, say). */
+export const clampPage = (page: number, total: number, pageSize: number) =>
+  Math.min(page, Math.max(1, Math.ceil(total / pageSize)));
+
+/** The rows of a page, as a database range. */
+export const pageRange = (page: number, pageSize: number) => {
+  const from = (page - 1) * pageSize;
+  return { from, to: from + pageSize - 1 };
+};
+
+/** A list URL; values that are empty or the default are left out. */
+export function listHref(
+  path: string,
+  params: Record<string, unknown>,
+  defaults: Record<string, unknown>,
+): string {
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== defaults[key]) search.set(key, String(value));
+  });
+  return search.size ? `${path}?${search}` : path;
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FORM_REQUEST_HEADER, FORM_REQUEST_VALUE } from "@/constants";
 import { ERROR_CODES, HTTP_STATUS } from "@/constants/enum";
 import { GENERIC_MESSAGES, VALIDATION_MESSAGES } from "@/messages";
 import { AppError } from "./errors";
@@ -43,6 +44,26 @@ export async function readJsonBody<T>(request: Request, schema: z.ZodType<T>): P
   }
   const body: unknown = await request.json().catch(() => null);
   return parseInput(body, schema);
+}
+
+/** Reads a form with files and validates its text fields. */
+export async function readFormBody<T>(
+  request: Request,
+  schema: z.ZodType<T>,
+): Promise<{ input: T; files: Record<string, File> }> {
+  // Any site can post a form; only this app's own script can add the header.
+  if (request.headers.get(FORM_REQUEST_HEADER) !== FORM_REQUEST_VALUE) {
+    throw invalidRequest(VALIDATION_MESSAGES.invalidRequest);
+  }
+  const form = await request.formData().catch(() => null);
+  if (!form) throw invalidRequest(VALIDATION_MESSAGES.invalidRequest);
+  const entries = [...form.entries()];
+  const text = entries.filter(([, value]) => typeof value === "string");
+  const files = entries.filter(([, value]) => typeof value !== "string" && value.size > 0);
+  return {
+    input: parseInput(Object.fromEntries(text), schema),
+    files: Object.fromEntries(files) as Record<string, File>,
+  };
 }
 
 /** Best-effort caller address for rate limiting; only as trustworthy as the hosting proxy. */

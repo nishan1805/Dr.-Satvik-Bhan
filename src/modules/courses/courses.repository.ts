@@ -10,7 +10,12 @@ export async function findCourses(
 ): Promise<{ rows: CourseRow[]; total: number }> {
   let query = createUntypedAdminClient().from("courses").select(COLUMNS, { count: "exact" });
   if (pattern) query = query.ilike("name", pattern);
-  const { data, count, error } = await query.order("name").order("id").range(range.from, range.to);
+  const { data, count, error } = await query
+    .order("created_at", { ascending: false })
+    // Courses added together share a time, so the name keeps them in a readable order.
+    .order("name")
+    .order("id")
+    .range(range.from, range.to);
   if (error) throw new Error(`courses read failed: ${error.code}`);
   return { rows: data.map((row) => courseRowSchema.parse(row)), total: count ?? 0 };
 }

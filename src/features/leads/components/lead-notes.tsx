@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Button, Icon, Textarea } from "@/components";
+import { FormError, Button, Icon, Textarea } from "@/components";
 import { LEAD_LIMITS, NOTES_PREVIEW_COUNT } from "@/constants";
 import { LEADS_API } from "@/constants/paths";
 import { useLeadAction } from "@/features/leads/hooks/use-leads";
@@ -12,7 +12,6 @@ import { formatDateTime } from "@/lib/date";
 import { applyFieldErrors } from "@/lib/utils";
 import { LEADS_MESSAGES } from "@/messages";
 import { leadNoteSchema, type LeadNoteInput, type LeadDetail } from "@/constants/schema";
-import { FormError } from "./lead-parts";
 
 /** Writes one internal note. */
 function LeadNoteForm({
@@ -76,7 +75,7 @@ function LeadNoteForm({
 export function LeadNotes({ lead, now }: { lead: LeadDetail; now: number }) {
   const [isAll, setIsAll] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
-  const shown = isAll ? lead.notes : lead.notes.slice(-NOTES_PREVIEW_COUNT);
+  const shown = isAll ? lead.notes : lead.notes.slice(0, NOTES_PREVIEW_COUNT);
   return (
     <section className="rounded-lg border border-line-soft">
       <div className="flex min-h-11 items-center justify-between rounded-t-lg border-b border-line-soft bg-panel px-4">

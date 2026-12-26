@@ -9,8 +9,13 @@ export function useModalDialog() {
   useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
-    // Start on the first field instead of the close button.
-    dialog?.querySelector<HTMLElement>("input, textarea, [aria-haspopup]")?.focus();
+    // Start on the chosen radio, else the first field, instead of the close button.
+    const field =
+      dialog?.querySelector<HTMLElement>("input[type=radio]:checked") ??
+      dialog?.querySelector<HTMLElement>(
+        "input:not([type=radio], [type=file]), textarea, [aria-haspopup]",
+      );
+    field?.focus();
     return () => dialog?.close();
   }, []);
   return ref;

@@ -1,3 +1,4 @@
+import { FORM_REQUEST_HEADER, FORM_REQUEST_VALUE } from "@/constants";
 import { API_V1_PATH } from "@/constants/paths";
 import { ERROR_CODES } from "@/constants/enum";
 import { GENERIC_MESSAGES } from "@/messages";
@@ -60,4 +61,14 @@ export function apiPut<T>(path: string, body: unknown): Promise<ApiResponse<T>> 
 /** Deletes what the body names. */
 export function apiDelete<T>(path: string, body: unknown): Promise<ApiResponse<T>> {
   return sendJson<T>("DELETE", path, body);
+}
+
+/** Sends a form with files; the browser writes the content type itself. */
+export function apiSendForm<T>(
+  method: "POST" | "PATCH",
+  path: string,
+  body: FormData,
+): Promise<ApiResponse<T>> {
+  const headers = { accept: "application/json", [FORM_REQUEST_HEADER]: FORM_REQUEST_VALUE };
+  return send<T>(path, { method, headers, body });
 }

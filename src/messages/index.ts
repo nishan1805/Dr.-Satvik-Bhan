@@ -49,6 +49,7 @@ export const UI_MESSAGES = {
   noMatches: "No matches.",
   noOptions: "Nothing added yet.",
   searching: "Searching…",
+  errorTitle: "That did not work",
   scrollHint: "Scroll sideways to see more columns.",
   selectDate: "Select date",
   clearDate: "Clear date",
@@ -140,6 +141,14 @@ export const SESSION_EXPIRED_ALERT = {
 
 /** Field validation sentences. */
 export const VALIDATION_MESSAGES = {
+  bannerName: "Enter a banner name of up to 160 characters.",
+  redirectUrl: "Enter a https:// link, a path such as /courses, or an anchor such as #contact.",
+  endBeforeStart: "The end date cannot be before the start date.",
+  startPassed: "Choose today or a later start date.",
+  endPassed: "This end date has passed. Choose a later date or switch Active off.",
+  imageRequired: "Add this image before publishing.",
+  imageType: "Use a JPG or PNG image.",
+  imageSize: "The image must be 1 MB or smaller.",
   email: "Enter a valid email address.",
   passwordRequired: "Password is required.",
   passwordShort: "Use at least 8 characters.",
@@ -181,4 +190,5 @@ export const NAV_MESSAGES = {
   comingSoon: "This page is coming soon.",
 } as const;
 
+export * from "./banners";
 export * from "./leads";

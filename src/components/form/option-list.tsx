@@ -4,7 +4,13 @@ import { useEffect, useState, type HTMLAttributes, type KeyboardEvent } from "re
 import { Icon } from "../icon";
 
 /** One choice of a dropdown. */
-export type SelectOption = { value: string; label: string; meta?: string };
+export type SelectOption = {
+  value: string;
+  label: string;
+  meta?: string;
+  /** Colour class of a small dot before the label. */
+  dot?: string;
+};
 
 /**
  * Arrow keys move and Enter picks. A search box keeps Home, End and Space for typing.
@@ -60,7 +66,10 @@ export function OptionList({
           onPointerMove={() => onActive(index)}
           className={`flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-lg px-2.5 text-[13px] sm:min-h-9 ${option.value === selected ? "bg-brand-50 font-semibold text-brand-500" : index === active ? "bg-hover text-text" : "text-text"}`}
         >
-          <span className="truncate">{option.label}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            {option.dot && <span className={`size-2 shrink-0 rounded-full ${option.dot}`} />}
+            <span className="truncate">{option.label}</span>
+          </span>
           {option.value === selected ? (
             <Icon name="check" className="size-3.5" />
           ) : (

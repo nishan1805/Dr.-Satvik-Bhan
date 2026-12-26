@@ -10,7 +10,7 @@ import {
 import { PHONE_LIKE, PHONE_SEPARATORS, toLikePattern } from "@/constants/regex";
 import { addDays, formatFullDateTime, startOfDay, toLocalDate } from "@/lib/date";
 import { AppError } from "@/lib/errors";
-import { toCsv } from "@/lib/utils";
+import { clampPage, pageRange, toCsv } from "@/lib/utils";
 import { LEAD_CSV_HEADINGS, LEAD_RESPONSES, VALIDATION_MESSAGES } from "@/messages";
 import { findAdminNames } from "@/modules/auth/auth.service";
 import { findCourse } from "@/modules/courses/courses.service";
@@ -79,7 +79,8 @@ function toLeadDetail(row: LeadRow, authorNames: Map<string, string>): LeadDetai
   const { follow_up_at: at, follow_up_channel: channel, follow_up_note: note } = row;
   return {
     ...toLead(row),
-    notes: row.notes.map((entry) => ({
+    // Stored in the order they were written; shown newest first.
+    notes: [...row.notes].reverse().map((entry) => ({
       id: entry.id,
       body: entry.body,
       authorName: authorNames.get(entry.author_id ?? "") ?? null,
@@ -95,8 +96,7 @@ function findPage(
   page: number,
   pageSize: number,
 ): Promise<LeadRow[]> {
-  const from = (page - 1) * pageSize;
-  return repository.findLeads(filters, status, { from, to: from + pageSize - 1 });
+  return repository.findLeads(filters, status, pageRange(page, pageSize));
 }
 
 const missing = () =>
@@ -129,8 +129,7 @@ export async function listLeads(query: LeadListQuery, now = new Date()): Promise
     findPage(filters, status, query.page, pageSize),
   ]);
   const total = counts[query.status ?? "ALL"];
-  // A page that no longer exists (after a delete, say) shows the last one instead.
-  const page = Math.min(query.page, Math.max(1, Math.ceil(total / pageSize)));
+  const page = clampPage(query.page, total, pageSize);
   const isRequested = page === query.page || !total;
   const rows = isRequested ? requested : await findPage(filters, status, page, pageSize);
   return { leads: rows.map(toLead), counts, total, page, pageSize };

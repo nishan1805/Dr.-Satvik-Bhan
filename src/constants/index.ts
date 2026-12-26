@@ -74,3 +74,26 @@ export const TOAST_DURATION_MS = 4000;
 
 /** TanStack Query keys. */
 export const QUERY_KEYS = { lead: "lead", courseOptions: "course-options" } as const;
+
+/** Field limits of a banner; they match the checks in the database. */
+export const BANNER_LIMITS = { name: 160, redirectUrl: 500 } as const;
+
+/** Banner images; the storage bucket enforces the same size and types. */
+export const IMAGE_UPLOAD = {
+  maxBytes: 1_048_576,
+  types: ["image/jpeg", "image/png"],
+} as const;
+
+/** Width and height each placement is designed for. */
+export const BANNER_IMAGE_SIZES = {
+  HERO: { desktop: "1440 × 480", mobile: "780 × 600" },
+  PROMO: { desktop: "1440 × 480", mobile: "780 × 600" },
+  POPUP: { desktop: "640 × 480", mobile: "360 × 420" },
+} as const;
+
+/** Storage bucket of banner images. */
+export const BANNER_BUCKET = "banners";
+
+/** A cross-site page cannot send this header without permission, which is never given. */
+export const FORM_REQUEST_HEADER = "x-requested-with";
+export const FORM_REQUEST_VALUE = "fetch";

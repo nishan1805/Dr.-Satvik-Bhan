@@ -50,7 +50,6 @@ export const LEADS_MESSAGES = {
   basics: "Basic details",
   reset: "Reset",
   save: "Save",
-  errorTitle: "That did not work",
   saving: "Saving…",
   cancel: "Cancel",
   close: "Close",

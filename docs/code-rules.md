@@ -124,7 +124,7 @@ The checklist in section 12 is stricter (file 300, function 40, component 150); 
 1. **Fill a file before starting another.** Related code stays together until the file reaches the size limit; then split by responsibility. Do not create a file for one small helper, type or component.
 2. A separate file is also right when another module or feature reuses the code, when Next.js needs it (`page`, `layout`, `route`, `loading`), or when server code and client code must not mix.
 3. A module's backend is two files: `<module>.service.ts` and `<module>.repository.ts`. Filters, row mapping and export rows live in the service.
-4. A feature's hooks live together in `hooks/use-<feature>.ts`; its components are grouped by screen area (table, drawer, dialogs), not one file each.
+4. A feature's hooks live together in `hooks/use-<feature>.ts`; its components are grouped by screen area (table, drawer, dialogs), not one file each. Hooks every list screen needs (filters, actions, debounce) are in `src/lib/use-list.ts`.
 5. Small pure helpers used across modules live in `src/lib/utils.ts` (for example `toCsv`). Search there before writing one.
 6. **No needless nesting.** Declare functions at the top level of the file. A function inside another is only for event handlers and callbacks that need the surrounding values.
 7. **Write the plainest code that works.** Clear names and a few obvious steps beat a clever one-liner or a new layer.
@@ -202,7 +202,7 @@ The checklist in section 12 is stricter (file 300, function 40, component 150); 
 2. **No query inside a loop** (N+1). Fetch with `.in("id", ids)`, index results in a `Map`, then loop.
 3. Always use `.select()` with only the columns needed for list endpoints.
 4. Multi-step writes that must succeed together use a database function from a migration (section 8.1), not multiple client queries.
-5. Every list query shown to a user has an explicit `.order()` with a tie-breaker, e.g. createdAt desc then id desc.
+5. **New data is always on top.** Every list shown to a user (tables, dropdown options, activity notes) is ordered newest first in the query, with a tie-breaker: `created_at desc, id desc` (or the record's own received time). Do not add a "Move to top" action or a `sort_order` column unless the user asks for one. The one exception is a sequence inside a single record (a course's syllabus modules, preview lectures, FAQs and features), which keeps the order the admin gives it.
 6. Every list endpoint is paginated. Use `paginationSchema` and the constants in `src/constants/index.ts` for the default and maximum page size.
 7. Schema changes only through a committed file in `supabase/migrations`. Never edit the hosted database by hand. Renaming/dropping a column needs approval first (section 11).
 8. Heavy or slow work (emails, exports, imports, image processing) goes to a background job/queue, not the request.
@@ -254,14 +254,14 @@ The checklist in section 12 is stricter (file 300, function 40, component 150); 
 
 ### 9.3 Shared components: build once, reuse
 
-| Folder                | Components                                                                                                                                                                                                                |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `components/overlay`  | modal, confirm-dialog, drawer, dropdown-menu, popover, toast                                                                                                                                                              |
-| `components/form`     | form-field, text-input, password-input, textarea (with counter), select, search-select, option-list, picker-trigger, multi-select, date-picker, time-picker, day-picker, toggle, checkbox, segmented-control, file-upload |
-| `components/data`     | data-table, pagination, status-tabs, search-input, table-skeleton, bulk-action-bar, status-badge, empty-state, sortable-grid                                                                                              |
-| `components/layout`   | sidebar, topbar, breadcrumb, page-header, stat-card, stepper                                                                                                                                                              |
-| `components/feedback` | alert, skeleton                                                                                                                                                                                                           |
-| `components`          | button (exists)                                                                                                                                                                                                           |
+| Folder                | Components                                                                                                                                                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components/overlay`  | modal, confirm-dialog, drawer, dropdown-menu, popover, toast                                                                                                                                                                            |
+| `components/form`     | form-field, text-input, password-input, textarea (with counter), select, search-select, option-list, picker-trigger, multi-select, date-picker, time-picker, day-picker, toggle, checkbox, segmented-control, image-upload, file-upload |
+| `components/data`     | data-table, pagination, status-tabs, search-input, table-skeleton, bulk-action-bar, status-badge, empty-state, sortable-grid                                                                                                            |
+| `components/layout`   | sidebar, topbar, breadcrumb, page-header, stat-card, stepper                                                                                                                                                                            |
+| `components/feedback` | alert, form-error, skeleton                                                                                                                                                                                                             |
+| `components`          | button (exists)                                                                                                                                                                                                                         |
 
 1. Features MUST use these. They MUST NOT build their own popup, dropdown, picker or table.
 2. Search this list and the folder before creating a component. Add a variant instead of copying one.
@@ -327,7 +327,7 @@ The checklist in section 12 is stricter (file 300, function 40, component 150); 
 - [ ] Popups, dropdowns, pickers and tables come from `src/components`; no one-off copies (section 9.3).
 - [ ] Dropdowns filled from the API load 10 options first and search on the server (section 9.3, rule 9).
 - [ ] Dropdowns, date and time inputs are the shared pickers, and lists and drawers show skeletons while loading (section 9.3, rules 10 and 11).
-- [ ] No raw SQL, no query in a loop, lists have `.order()` and pagination (backend).
+- [ ] No raw SQL, no query in a loop, lists are ordered newest first and paginated (section 8, rule 5).
 - [ ] No secret or personal data in code/logs; env read through `src/lib/env.ts` only.
 - [ ] Passwords and other typed secrets are sent only in a `POST` body, never in a URL or log (section 7.14).
 - [ ] No unused env variable; `.env.example` lists each used one with a fake value.

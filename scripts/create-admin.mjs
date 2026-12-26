@@ -2,9 +2,10 @@
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
 import { createClient } from "@supabase/supabase-js";
-import { PASSWORD_LENGTH, PASSWORD_RULES } from "../src/constants/index.ts";
+import { ADMIN_ROLES } from "../src/constants/enum.ts";
+import { PASSWORD_LENGTH } from "../src/constants/index.ts";
+import { PASSWORD_RULES } from "../src/constants/regex.ts";
 
-const ROLES = ["SUPER_ADMIN", "ADMIN"];
 const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
 
 /** Asks the questions on one interface, hiding what is typed for the password. */
@@ -55,7 +56,7 @@ const details = await askDetails();
 const isValid =
   details.email.includes("@") &&
   details.fullName &&
-  ROLES.includes(details.role) &&
+  ADMIN_ROLES.includes(details.role) &&
   details.password.length >= PASSWORD_LENGTH.min &&
   details.password.length <= PASSWORD_LENGTH.max &&
   Object.values(PASSWORD_RULES).every((rule) => rule.test(details.password));

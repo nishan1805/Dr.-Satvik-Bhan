@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { AUTH_API, ERROR_CODES, LOGIN_PATH } from "@/constants";
+import { LOGIN_PATH, AUTH_API } from "@/constants/paths";
+import { ERROR_CODES } from "@/constants/enum";
 import { apiPost } from "@/lib/api-client";
 import type { ApiResponse } from "@/types";
 

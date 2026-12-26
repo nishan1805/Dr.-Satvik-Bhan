@@ -3,7 +3,8 @@ import {
   type AuthError,
   type SupabaseClient,
 } from "@supabase/supabase-js";
-import { HTTP_STATUS, SESSION_COOKIE_NAME } from "@/constants";
+import { SESSION_COOKIE_NAME } from "@/constants";
+import { HTTP_STATUS } from "@/constants/enum";
 import { adminProfileRowSchema, type AdminProfileRow } from "@/schemas";
 import type { SessionCookies } from "@/lib/session-cookies";
 import { createAdminClient, createPublicClient, createSessionClient } from "@/lib/supabase";

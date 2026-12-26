@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ERROR_CODES, RATE_LIMITS } from "@/constants";
+import { RATE_LIMITS } from "@/constants";
+import { ERROR_CODES } from "@/constants/enum";
 import type { SessionCookies } from "@/lib/session-cookies";
 import * as repository from "./auth.repository";
 import {

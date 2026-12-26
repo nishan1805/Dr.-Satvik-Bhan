@@ -1,4 +1,4 @@
-import { ERROR_CODES, HTTP_STATUS } from "@/constants";
+import { ERROR_CODES, HTTP_STATUS } from "@/constants/enum";
 import { GENERIC_MESSAGES } from "@/messages";
 import { AppError } from "./errors";
 import { fail } from "./response";

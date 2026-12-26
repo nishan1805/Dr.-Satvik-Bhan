@@ -3,7 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
-import { AUTH_API, ERROR_CODES, SESSION_EXPIRED_REASON } from "@/constants";
+import { SESSION_EXPIRED_REASON } from "@/constants";
+import { AUTH_API } from "@/constants/paths";
+import { ERROR_CODES } from "@/constants/enum";
 import { apiPost } from "@/lib/api-client";
 import { applyFieldErrors } from "@/lib/form-errors";
 import { SESSION_EXPIRED_ALERT } from "@/messages";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Alert, Button, buttonClasses, TextInput } from "@/components";
-import { LOGIN_PATH } from "@/constants";
+import { LOGIN_PATH } from "@/constants/paths";
 import { AUTH_MESSAGES } from "@/messages";
 import { useAuthForgotPassword } from "../hooks/use-auth-forgot-password";
 import { AuthCard, BackToSignIn } from "./auth-card";

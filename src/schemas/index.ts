@@ -1,13 +1,13 @@
 import { z } from "zod";
 import {
-  ADMIN_ROLES,
   DEFAULT_PAGE_SIZE,
   FIRST_PAGE_NUMBER,
   MAX_PAGE_SIZE,
   MIN_PAGE_SIZE,
   PASSWORD_LENGTH,
-  PASSWORD_RULES,
 } from "@/constants";
+import { ADMIN_ROLES } from "@/constants/enum";
+import { PASSWORD_RULES } from "@/constants/regex";
 import { VALIDATION_MESSAGES } from "@/messages";
 
 /** Query schema shared by every paginated list endpoint. */

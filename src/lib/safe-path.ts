@@ -1,4 +1,4 @@
-import { DASHBOARD_PATH } from "@/constants";
+import { DASHBOARD_PATH, API_PREFIX } from "@/constants/paths";
 
 const BASE_URL = "http://internal.invalid";
 
@@ -8,6 +8,6 @@ export function toSafePath(next: unknown): string {
   const url = new URL(next, BASE_URL);
   // "/..//evil.com" resolves to the path "//evil.com", which a browser reads as another host.
   const leavesSite = url.origin !== BASE_URL || url.pathname.startsWith("//");
-  if (leavesSite || url.pathname.startsWith("/api/")) return DASHBOARD_PATH;
+  if (leavesSite || url.pathname.startsWith(API_PREFIX)) return DASHBOARD_PATH;
   return `${url.pathname}${url.search}`;
 }

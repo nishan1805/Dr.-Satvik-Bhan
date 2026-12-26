@@ -1,4 +1,5 @@
-import { API_V1_PATH, ERROR_CODES } from "@/constants";
+import { API_V1_PATH } from "@/constants/paths";
+import { ERROR_CODES } from "@/constants/enum";
 import { GENERIC_MESSAGES } from "@/messages";
 import type { ApiError, ApiResponse } from "@/types";
 

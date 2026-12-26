@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { DropdownMenu } from "@/components";
-import { ADMIN_ROLE_LABELS } from "@/constants";
+import { ADMIN_ROLE_LABELS } from "@/constants/enum";
+import { WHITESPACE_RUN } from "@/constants/regex";
 import { AUTH_MESSAGES } from "@/messages";
 import type { SessionAdmin } from "@/schemas";
 import { ChangePasswordDialog } from "./change-password-dialog";
@@ -15,7 +16,7 @@ const ITEM =
 
 const initials = (name: string) =>
   name
-    .split(/\s+/)
+    .split(WHITESPACE_RUN)
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join("");

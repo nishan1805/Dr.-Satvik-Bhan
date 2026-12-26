@@ -3,7 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { AUTH_API, ERROR_CODES } from "@/constants";
+import { AUTH_API } from "@/constants/paths";
+import { ERROR_CODES } from "@/constants/enum";
 import { apiPost } from "@/lib/api-client";
 import { applyFieldErrors } from "@/lib/form-errors";
 import { resetFormSchema, type ResetFormInput } from "@/schemas";

@@ -1,12 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  ERROR_CODES,
-  HTTP_STATUS,
-  LOGIN_PATH,
-  PUBLIC_ROUTES,
-  SESSION_COOKIE_NAME,
-  SESSION_EXPIRED_REASON,
-} from "@/constants";
+import { SESSION_COOKIE_NAME, SESSION_EXPIRED_REASON } from "@/constants";
+import { LOGIN_PATH, PUBLIC_ROUTES, API_PREFIX } from "@/constants/paths";
+import { ERROR_CODES, HTTP_STATUS } from "@/constants/enum";
 import { fail } from "@/lib/response";
 import { toSafePath } from "@/lib/safe-path";
 import type { SessionCookies } from "@/lib/session-cookies";
@@ -39,7 +34,7 @@ async function verifySession(request: NextRequest) {
 
 function deny(request: NextRequest, hadSession: boolean): NextResponse {
   const { pathname, search } = request.nextUrl;
-  if (pathname.startsWith("/api/")) {
+  if (pathname.startsWith(API_PREFIX)) {
     const failure = { code: ERROR_CODES.unauthorized, message: GENERIC_MESSAGES.unauthorized };
     return fail(failure, HTTP_STATUS.unauthorized);
   }
@@ -50,7 +45,7 @@ function deny(request: NextRequest, hadSession: boolean): NextResponse {
 }
 
 function unavailable(pathname: string): NextResponse {
-  if (!pathname.startsWith("/api/")) {
+  if (!pathname.startsWith(API_PREFIX)) {
     return new NextResponse(GENERIC_MESSAGES.unavailable, { status: HTTP_STATUS.unavailable });
   }
   const failure = { code: ERROR_CODES.unavailable, message: GENERIC_MESSAGES.unavailable };

@@ -1,4 +1,5 @@
-import { ADMIN_ROLES, ERROR_CODES, HTTP_STATUS, RATE_LIMITS } from "@/constants";
+import { RATE_LIMITS } from "@/constants";
+import { ADMIN_ROLES, ERROR_CODES, HTTP_STATUS } from "@/constants/enum";
 import { AppError } from "@/lib/errors";
 import { clearRateLimit, consumeRateLimit } from "@/lib/rate-limit";
 import type { SessionCookies } from "@/lib/session-cookies";

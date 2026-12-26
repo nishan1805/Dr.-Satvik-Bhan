@@ -1,4 +1,4 @@
-import { ERROR_CODES } from "@/constants";
+import { ERROR_CODES } from "@/constants/enum";
 import { AUTH_ALERT_TITLES } from "@/messages";
 import type { ApiError } from "@/types";
 

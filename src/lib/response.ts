@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { HTTP_STATUS } from "@/constants";
+import { HTTP_STATUS } from "@/constants/enum";
 import type { ApiError, ApiFieldErrors, ApiSuccess } from "@/types";
 
 /** Returns the standard success envelope. */

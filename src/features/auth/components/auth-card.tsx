@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LOGIN_PATH } from "@/constants";
+import { LOGIN_PATH } from "@/constants/paths";
 import { AUTH_MESSAGES, BRAND_MESSAGES } from "@/messages";
 
 /** The centred card shared by every signed-out screen. */

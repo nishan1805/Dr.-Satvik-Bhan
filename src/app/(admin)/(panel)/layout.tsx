@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { Topbar } from "@/components";
-import { LOGIN_PATH } from "@/constants";
+import { LOGIN_PATH } from "@/constants/paths";
 import { ProfileMenu } from "@/features/auth/components/profile-menu";
 import { readOnlyCookies } from "@/lib/session-cookies";
 import { findSessionAdmin } from "@/modules/auth/auth.service";

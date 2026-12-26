@@ -1,4 +1,5 @@
-import { ERROR_CODES, HTTP_STATUS, INTERNAL_SECRET_HEADER } from "@/constants";
+import { INTERNAL_SECRET_HEADER } from "@/constants";
+import { ERROR_CODES, HTTP_STATUS } from "@/constants/enum";
 import { GENERIC_MESSAGES } from "@/messages";
 import { readServerEnv } from "./env";
 import { AppError } from "./errors";

@@ -52,7 +52,7 @@ project-root/
 │  ├─ schemas/index.ts              All Zod schemas + inferred types (API, forms, pagination).
 │  ├─ types/index.ts                API response envelope types (ApiSuccess, ApiError…).
 │  ├─ components/                   Shared React components: overlay/, form/, data/, layout/ (section 9.3).
-│  ├─ constants/index.ts            All constants, grouped by domain (roles, HTTP, pagination, session…).
+│  ├─ constants/                    paths.ts, enum.ts, regex.ts; index.ts holds the rest.
 │  ├─ messages/index.ts             All user-facing copy, grouped by domain (generic, site, admin…).
 │  └─ features/<feature>/
 │     ├─ components/                Feature-only components.
@@ -135,7 +135,7 @@ Server reads: page.tsx (Server Component) → service
 3. No abbreviations except universal ones (`id`, `url`, `qty`). No single-letter names except loop indices.
 4. Use the domain's own words. Same concept = same word everywhere (do not mix `user` / `account` / `member`).
 5. **Files and folders:** `kebab-case` always. Suffix tells the role:
-   `invoice.service.ts`, `invoice.repository.ts`, `use-invoice-form.ts`, `invoice-table.tsx`. Schemas, constants, messages and API types are grouped in `src/schemas/index.ts`, `src/constants/index.ts`, `src/messages/index.ts` and `src/types/index.ts`.
+   `invoice.service.ts`, `invoice.repository.ts`, `use-invoice-form.ts`, `invoice-table.tsx`. Schemas, constants, messages and API types are grouped in `src/schemas/index.ts`, `src/constants/`, `src/messages/index.ts` and `src/types/index.ts`.
 6. **Code:** components `PascalCase`, functions/variables `camelCase`, constants `UPPER_SNAKE_CASE`, types/interfaces `PascalCase` (no `I` prefix).
 7. Zod schemas end in `Schema` (`createInvoiceSchema`); their types drop it (`CreateInvoiceInput`).
 8. Default exports only where Next.js requires them (`page`, `layout`, `route`, `loading`, `error`, `not-found`, `sitemap`, `robots`). Everything else is a named export.
@@ -143,7 +143,11 @@ Server reads: page.tsx (Server Component) → service
 ## 6. No repetition, no magic
 
 1. Same logic in two places → extract once, reuse. Search for an existing helper **before** writing a new one.
-2. **Constants** (numbers, statuses, roles, limits, file types, route paths, query keys) live in `src/constants/index.ts`, grouped by domain. No magic numbers or strings inline.
+2. **Constants** (numbers, statuses, roles, limits, file types, route paths, query keys) live in `src/constants`, grouped by domain. No magic numbers or strings inline.
+   - `paths.ts`: every URL path (API endpoints, page routes and the public route list).
+   - `enum.ts`: fixed sets of values (roles, error codes, HTTP statuses) as `as const` objects, not TS `enum`.
+   - `regex.ts`: every regular expression.
+   - `index.ts`: everything else (limits, cookie and header names).
 3. **User-facing messages** live in `src/messages/index.ts`, grouped by domain. No sentence typed inline in logic or JSX (short static labels in JSX may stay inline until i18n is added). Split a shared file into separate `*.constants.ts` / `*.messages.ts` only when it approaches the 300-line limit (section 3).
 4. Prefer a lookup table over a long `if / else` or `switch`:
    ```ts
@@ -227,7 +231,7 @@ Server reads: page.tsx (Server Component) → service
 ### 9.2 Admin panel (`src/app/(admin)`) only
 
 1. Every admin page lives under `(admin)`, inherits `robots: { index: false, follow: false }` from its layout, and is guarded by `src/proxy.ts`.
-2. Role/permission checks use the shared role constants in `src/constants/index.ts`. The sidebar hides what a role cannot open **and** the API still rejects it (section 7.7).
+2. Role/permission checks use the shared role constants in `src/constants/enum.ts`. The sidebar hides what a role cannot open **and** the API still rejects it (section 7.7).
 3. List pages use one shared data-table pattern: server-side pagination, sorting, search, filters kept in the URL query string. Default 10 rows; the options are 10, 25 and 50.
 4. Destructive actions (delete, bulk update) ask for confirmation and say exactly what will be affected.
 5. After a successful mutation, show a toast and refresh only the affected data (invalidate that query key).
@@ -253,7 +257,7 @@ Server reads: page.tsx (Server Component) → service
 
 ### 9.4 Route protection: deny by default
 
-1. Every page and API route is protected unless it is on the public list in `src/constants/index.ts`.
+1. Every page and API route is protected unless it is on the public list in `src/constants/paths.ts`.
 2. Public now: `/login`, `/forgot-password`, `/reset-password`, their auth API routes, the `/` placeholder, `/robots.txt`, `/sitemap.xml` and `/api/v1/health` (see item 6). Website routes are added to the list when the website starts.
 3. `src/proxy.ts` matches all routes except static assets and verifies the Supabase session. A cookie merely existing is not enough.
 4. Every admin route handler and Server Action also calls one shared `requireAdmin()` (session, active admin, role). The proxy alone is not security.

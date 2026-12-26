@@ -144,6 +144,8 @@ export const VALIDATION_MESSAGES = {
   bannerName: "Enter a banner name of up to 160 characters.",
   redirectUrl: "Enter a https:// link, a path such as /courses, or an anchor such as #contact.",
   endBeforeStart: "The end date cannot be before the start date.",
+  videoLink: "Paste a YouTube video link.",
+  videoTitle: "Enter a title of up to 100 characters.",
   startPassed: "Choose today or a later start date.",
   endPassed: "This end date has passed. Choose a later date or switch Active off.",
   imageRequired: "Add this image before publishing.",
@@ -188,6 +190,68 @@ export const NAV_MESSAGES = {
   collapse: "Collapse sidebar",
   expand: "Expand sidebar",
   comingSoon: "This page is coming soon.",
+} as const;
+
+/** Copy of the video screens. */
+export const VIDEOS_MESSAGES = {
+  title: "YouTube videos",
+  intro: "Videos of the homepage slider, newest first.",
+  add: "Add Video",
+  library: "Video library",
+  searchPlaceholder: "Search videos",
+  added: (day: string) => `Added ${day}`,
+  unavailable: "Details unavailable",
+  edit: "Edit",
+  remove: (title: string) => `Delete ${title}`,
+  visibleSwitch: (title: string) => `Show ${title} on the website`,
+  active: "Active",
+  hidden: "Hidden",
+  noun: "videos",
+  empty: "No videos match this search.",
+  noneTitle: "No videos added yet",
+  noneYet: "Add your first YouTube video to show it in the homepage slider.",
+  resetFilters: "Clear search",
+  loading: "Loading videos",
+  addTitle: "Add YouTube video",
+  addIntro: "Paste a link from the channel. The title, thumbnail and length are fetched for you.",
+  editTitle: "Edit YouTube video",
+  editIntro: "Update the link, title or visibility for this video.",
+  link: "YouTube link",
+  linkPlaceholder: "https://youtu.be/…",
+  checking: "Checking the link…",
+  fetched: "Details fetched from YouTube",
+  titleField: "Title on the website",
+  titleHint: (length: number) => `You can shorten the YouTube title · ${length}/100`,
+  show: "Show on website",
+  showHint: "Visible in the homepage YouTube slider",
+  create: "Add video",
+  save: "Save changes",
+  saving: "Saving…",
+  cancel: "Cancel",
+  deleteVideo: "Delete video",
+  deleteTitle: "Delete video?",
+  deleteOne: (title: string) =>
+    `“${title}” will be permanently removed from your website and video library.`,
+  deleteNoteTitle: "Immediate website change",
+  deleteWarnings: [
+    "This video stops appearing in the homepage slider immediately",
+    "This action cannot be undone",
+  ],
+  deleting: "Deleting…",
+} as const;
+
+/** Messages the video API sends back. */
+export const VIDEO_RESPONSES = {
+  found: "Video found.",
+  created: "Video added.",
+  saved: "Video saved.",
+  shown: "Video is shown on the website.",
+  hidden: "Video is hidden from the website.",
+  deleted: "Video deleted.",
+  notFound: "This video no longer exists.",
+  alreadyAdded: "This video is already added.",
+  notOnYouTube: "YouTube has no public video at this link.",
+  unreachable: "Could not reach YouTube. Please try again.",
 } as const;
 
 export * from "./banners";

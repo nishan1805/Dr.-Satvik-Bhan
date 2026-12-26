@@ -74,5 +74,12 @@ export const BANNERS_API = {
   bulk: "/banners/bulk",
 } as const;
 
+/** Video endpoints, relative to API_V1_PATH. */
+export const VIDEOS_API = {
+  list: "/videos",
+  video: (id: string) => `/videos/${id}`,
+  lookup: "/videos/lookup",
+} as const;
+
 /** Opens a WhatsApp chat; the number follows without "+". */
 export const WHATSAPP_URL = "https://wa.me/";

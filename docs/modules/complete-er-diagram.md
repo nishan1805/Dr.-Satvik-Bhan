@@ -226,10 +226,6 @@ erDiagram
         text youtube_video_id UK
         text youtube_url
         varchar title
-        video_category category
-        text thumbnail_url
-        int duration_seconds
-        text channel_name "nullable"
         boolean is_visible
         uuid created_by FK "nullable"
         timestamptz created_at

@@ -1,6 +1,7 @@
 export { Button, buttonClasses } from "./button";
 export type { ButtonProps } from "./button";
 export { BULK_ACTION_CLASS, BulkActionBar } from "./data/bulk-action-bar";
+export { CardGridSkeleton } from "./data/card-grid-skeleton";
 export { DataTable } from "./data/data-table";
 export type { Column } from "./data/data-table";
 export { EmptyState } from "./data/empty-state";

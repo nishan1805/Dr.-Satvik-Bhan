@@ -4,8 +4,11 @@ const supabaseUrl = process.env.SUPABASE_URL;
 
 const nextConfig: NextConfig = {
   images: {
-    // Banner and gallery pictures come from Supabase Storage.
-    remotePatterns: supabaseUrl ? [new URL(`${supabaseUrl}/storage/v1/object/public/**`)] : [],
+    // Pictures come from Supabase Storage and, for videos, from YouTube's thumbnail host.
+    remotePatterns: [
+      new URL("https://i.ytimg.com/vi/**"),
+      ...(supabaseUrl ? [new URL(`${supabaseUrl}/storage/v1/object/public/**`)] : []),
+    ],
   },
 };
 

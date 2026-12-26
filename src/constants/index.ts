@@ -73,7 +73,11 @@ export const DIAL_CODE = "+91";
 export const TOAST_DURATION_MS = 4000;
 
 /** TanStack Query keys. */
-export const QUERY_KEYS = { lead: "lead", courseOptions: "course-options" } as const;
+export const QUERY_KEYS = {
+  lead: "lead",
+  courseOptions: "course-options",
+  videoLookup: "video-lookup",
+} as const;
 
 /** Field limits of a banner; they match the checks in the database. */
 export const BANNER_LIMITS = { name: 160, redirectUrl: 500 } as const;
@@ -97,3 +101,12 @@ export const BANNER_BUCKET = "banners";
 /** A cross-site page cannot send this header without permission, which is never given. */
 export const FORM_REQUEST_HEADER = "x-requested-with";
 export const FORM_REQUEST_VALUE = "fetch";
+
+/** Longest title and link of a video; they match the checks in the database. */
+export const VIDEO_LIMITS = { title: 100, url: 500 } as const;
+
+/** How long details read from YouTube are reused. */
+export const YOUTUBE_CACHE_SECONDS = 3600;
+export const YOUTUBE_API_URL = "https://www.googleapis.com/youtube/v3/videos";
+export const YOUTUBE_OEMBED_URL = "https://www.youtube.com/oembed";
+export const YOUTUBE_THUMBNAIL_URL = "https://i.ytimg.com/vi";

@@ -66,3 +66,32 @@ export const whatsappHref = (phone: string) => `${WHATSAPP_URL}${phone.slice(1)}
 
 /** Where a banner may lead: a secure web address, a path on this site or a page anchor. */
 export const REDIRECT_URL = /^(https:\/\/[^\s]+|\/(?!\/)[^\s]*|#[^\s]+)$/;
+
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+const YOUTUBE_PATH = /^\/(?:shorts|embed|live)\/([^/]+)\/?$/;
+const YOUTUBE_HOSTS = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"]);
+const ISO_DURATION = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/;
+const HAS_SCHEME = /^[a-z]+:\/\//i;
+
+/** The 11 character video id of a YouTube link, or null when it is not one. */
+export function parseYouTubeId(link: string): string | null {
+  const address = link.trim();
+  const full = HAS_SCHEME.test(address) ? address : `https://${address}`;
+  if (!URL.canParse(full)) return null;
+  const { protocol, hostname, pathname, searchParams } = new URL(full);
+  if (!["https:", "http:"].includes(protocol) || !YOUTUBE_HOSTS.has(hostname)) return null;
+  const fromPath = pathname === "/watch" ? searchParams.get("v") : YOUTUBE_PATH.exec(pathname)?.[1];
+  const id = hostname === "youtu.be" ? pathname.slice(1) : fromPath;
+  return id && YOUTUBE_ID.test(id) ? id : null;
+}
+
+/** YouTube's "PT1H2M3S" as "1:02:03"; null for anything else. */
+export function formatDuration(iso: string): string | null {
+  const match = ISO_DURATION.exec(iso);
+  if (!match) return null;
+  const [days, hours, minutes, seconds] = match.slice(1).map((part) => Number(part ?? 0));
+  const allHours = days * 24 + hours;
+  const tail = String(seconds).padStart(2, "0");
+  if (!allHours) return `${minutes}:${tail}`;
+  return `${allHours}:${String(minutes).padStart(2, "0")}:${tail}`;
+}

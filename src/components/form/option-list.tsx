@@ -46,7 +46,8 @@ export function OptionList({
 }: Omit<HTMLAttributes<HTMLUListElement>, "id"> & {
   id: string;
   options: SelectOption[];
-  selected: string;
+  /** One value, or several when more than one can be picked. */
+  selected: string | string[];
   active: number;
   onActive: (index: number) => void;
   onPick: (index: number) => void;
@@ -54,23 +55,30 @@ export function OptionList({
   useEffect(() => {
     document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [id, active]);
+  const chosen = new Set([selected].flat());
   return (
-    <ul id={id} role="listbox" className="max-h-64 overflow-y-auto outline-none" {...list}>
+    <ul
+      id={id}
+      role="listbox"
+      aria-multiselectable={Array.isArray(selected)}
+      className="max-h-64 overflow-y-auto outline-none"
+      {...list}
+    >
       {options.map((option, index) => (
         <li
           key={option.value}
           id={`${id}-${index}`}
           role="option"
-          aria-selected={option.value === selected}
+          aria-selected={chosen.has(option.value)}
           onClick={() => onPick(index)}
           onPointerMove={() => onActive(index)}
-          className={`flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-lg px-2.5 text-[13px] sm:min-h-9 ${option.value === selected ? "bg-brand-50 font-semibold text-brand-500" : index === active ? "bg-hover text-text" : "text-text"}`}
+          className={`flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-lg px-2.5 text-[13px] sm:min-h-9 ${chosen.has(option.value) ? "bg-brand-50 font-semibold text-brand-500" : index === active ? "bg-hover text-text" : "text-text"}`}
         >
           <span className="flex min-w-0 items-center gap-2">
             {option.dot && <span className={`size-2 shrink-0 rounded-full ${option.dot}`} />}
             <span className="truncate">{option.label}</span>
           </span>
-          {option.value === selected ? (
+          {chosen.has(option.value) ? (
             <Icon name="check" className="size-3.5" />
           ) : (
             option.meta && <span className="text-[11px] text-subtle">{option.meta}</span>

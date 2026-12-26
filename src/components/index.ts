@@ -1,5 +1,6 @@
 export { Button, buttonClasses } from "./button";
 export type { ButtonProps } from "./button";
+export { Checkbox } from "./form/checkbox";
 export { BULK_ACTION_CLASS, BulkActionBar } from "./data/bulk-action-bar";
 export { CardGridSkeleton } from "./data/card-grid-skeleton";
 export { DataTable } from "./data/data-table";
@@ -20,7 +21,7 @@ export { ImageUpload, useFilePreview } from "./form/image-upload";
 export { PasswordInput } from "./form/password-input";
 export { SearchSelect } from "./form/search-select";
 export { SegmentedControl } from "./form/segmented-control";
-export { Select } from "./form/select";
+export { MultiSelect, Select } from "./form/select";
 export { Textarea } from "./form/textarea";
 export { TextInput } from "./form/text-input";
 export type { TextInputProps } from "./form/text-input";

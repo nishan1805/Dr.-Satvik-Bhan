@@ -97,4 +97,29 @@ export function formatDuration(iso: string): string | null {
 }
 
 /** A storage name this app generated for a gallery upload. */
-export const UPLOAD_NAME = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(png|jpg|webp)$/;
+export const UPLOAD_NAME = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(png|jpg|webp|pdf)$/;
+
+/** A course address: lowercase words joined by hyphens. */
+export const COURSE_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const NOT_SLUG_RUN = /[^a-z0-9]+/g;
+const EDGE_HYPHENS = /^-+|-+$/g;
+const CLOCK = /^(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)$/;
+
+/** "Core to Current Affairs (C2CA)" as "core-to-current-affairs-c2ca"; "" when nothing fits. */
+export const toSlug = (text: string, maxLength: number) =>
+  text.toLowerCase().replace(NOT_SLUG_RUN, "-").slice(0, maxLength).replace(EDGE_HYPHENS, "");
+
+/** "24:15" or "02:47:24" as seconds; null for anything else. */
+export function parseClock(text: string): number | null {
+  const match = CLOCK.exec(text);
+  if (!match) return null;
+  const [hours, minutes, seconds] = match.slice(1).map((part) => Number(part ?? 0));
+  return hours * 3600 + minutes * 60 + seconds;
+}
+
+/** Seconds as "24:15" or "2:47:24". */
+export function formatClock(total: number): string {
+  const [hours, minutes] = [Math.floor(total / 3600), Math.floor((total % 3600) / 60)];
+  const tail = `${String(minutes).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+  return hours ? `${hours}:${tail}` : tail;
+}

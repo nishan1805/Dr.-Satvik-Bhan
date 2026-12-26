@@ -83,3 +83,27 @@ export const formatFileSize = (bytes: number) =>
   bytes >= MEGABYTE
     ? `${(bytes / MEGABYTE).toFixed(1)} MB`
     : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+/** The years a target year list offers: `past` back to `ahead` after `year`, oldest first. */
+export const yearRange = (year: number, past: number, ahead: number) =>
+  Array.from({ length: past + ahead + 1 }, (_, index) => year - past + index);
+
+const RUPEES = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 2,
+  minimumFractionDigits: 0,
+});
+
+/** 22000 as "₹22,000". */
+export const formatRupees = (amount: number) => RUPEES.format(amount);
+
+/** Dropdown options of a fixed list, after the option that means "none". */
+export const toOptions = <Value extends string>(
+  values: readonly Value[],
+  labels: Record<Value, string>,
+  blank: string,
+) => [
+  { value: "", label: blank },
+  ...values.map((value) => ({ value: value as string, label: labels[value] })),
+];

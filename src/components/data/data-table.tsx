@@ -16,6 +16,8 @@ export type Column<Row> = {
 const HEAD = "whitespace-nowrap px-2.5 py-3 text-left text-xs font-semibold uppercase text-subtle";
 // Wide screens may wrap long text to fit; narrow ones keep one line and scroll.
 const BODY = "px-2.5 py-4 text-sm text-text max-lg:whitespace-nowrap";
+// Row actions stay in view while the other columns scroll under them.
+const PINNED = "bg-inherit lg:sticky lg:right-0";
 
 /** Table with row selection. It keeps its columns on small screens and scrolls sideways. */
 export function DataTable<Row>({
@@ -44,8 +46,8 @@ export function DataTable<Row>({
       {/* `relative` keeps the hidden heading labels inside the box. */}
       <div className="relative overflow-x-auto">
         <table className="w-full border-collapse">
-          <thead className="border-y border-line-soft bg-panel">
-            <tr>
+          <thead className="border-y border-line-soft">
+            <tr className="bg-panel">
               <th scope="col" className="w-14 pl-2">
                 <Checkbox
                   label={labels.selectAll}
@@ -55,7 +57,11 @@ export function DataTable<Row>({
                 />
               </th>
               {columns.map((column) => (
-                <th key={column.key} scope="col" className={HEAD}>
+                <th
+                  key={column.key}
+                  scope="col"
+                  className={`${HEAD} ${column.isHeaderHidden ? PINNED : ""}`}
+                >
                   <span className={column.isHeaderHidden ? "sr-only" : ""}>{column.header}</span>
                 </th>
               ))}
@@ -67,7 +73,7 @@ export function DataTable<Row>({
               return (
                 <tr
                   key={id}
-                  className={`border-b border-line-soft ${selected.has(id) ? "bg-brand-50" : ""}`}
+                  className={`border-b border-line-soft ${selected.has(id) ? "bg-brand-50" : "bg-white"}`}
                 >
                   <td className="w-14 pl-2">
                     <Checkbox
@@ -77,7 +83,10 @@ export function DataTable<Row>({
                     />
                   </td>
                   {columns.map((column) => (
-                    <td key={column.key} className={BODY}>
+                    <td
+                      key={column.key}
+                      className={`${BODY} ${column.isHeaderHidden ? PINNED : ""}`}
+                    >
                       {column.cell(row, index)}
                     </td>
                   ))}

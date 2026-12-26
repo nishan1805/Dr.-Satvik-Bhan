@@ -17,6 +17,7 @@ const SIGNATURES = [
       { at: 8, bytes: "WEBP" },
     ],
   },
+  { mime: "application/pdf", extension: "pdf", parts: [{ at: 0, bytes: "%PDF-" }] },
 ];
 const SIGNATURE_LENGTH = 12;
 
@@ -94,9 +95,25 @@ export async function createUploadTarget(bucket: string, mime: string) {
   return { path, url: await repository.createUploadUrl(bucket, path) };
 }
 
-/** What an uploaded file really is, or null when it is missing or not an image. */
-export async function inspectUpload(bucket: string, path: string) {
+/** What an uploaded file really is, or null when it is missing or not one of `allowed`. */
+export async function inspectUpload(bucket: string, path: string, allowed: readonly string[]) {
   const file = await repository.readFileStart(bucket, path, SIGNATURE_LENGTH);
   const type = file && detectType(file.bytes);
-  return file && type ? { mime: type.mime, size: file.size } : null;
+  return file && type && allowed.includes(type.mime) ? { mime: type.mime, size: file.size } : null;
+}
+
+/** Records a file the browser uploaded and returns the asset id. */
+export function recordUpload(
+  bucket: string,
+  file: { path: string; fileName: string; mime: string; size: number },
+  adminId: string,
+): Promise<string> {
+  return repository.insertAsset({
+    bucket,
+    storage_path: file.path,
+    file_name: file.fileName,
+    mime_type: file.mime,
+    size_bytes: file.size,
+    uploaded_by: adminId,
+  });
 }

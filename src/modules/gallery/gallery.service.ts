@@ -1,4 +1,4 @@
-import { GALLERY_BUCKET } from "@/constants";
+import { GALLERY_BUCKET, GALLERY_UPLOAD } from "@/constants";
 import { ERROR_CODES, HTTP_STATUS } from "@/constants/enum";
 import { toLikePattern } from "@/constants/regex";
 import type {
@@ -58,7 +58,7 @@ export async function createPhotos(input: GalleryCreate, adminId: string): Promi
   const found = await Promise.all(
     input.photos.map(async (photo) => ({
       photo,
-      file: await media.inspectUpload(GALLERY_BUCKET, photo.path),
+      file: await media.inspectUpload(GALLERY_BUCKET, photo.path, GALLERY_UPLOAD.types),
     })),
   );
   const rows: repository.NewPhoto[] = [];

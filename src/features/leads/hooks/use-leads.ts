@@ -39,7 +39,7 @@ export function useCourseOptions() {
   const { data, isFetching } = useQuery({
     queryKey: [QUERY_KEYS.courseOptions, settled],
     queryFn: () =>
-      apiGetList<CourseOption>(`${COURSES_API}?${new URLSearchParams({ q: settled })}`),
+      apiGetList<CourseOption>(`${COURSES_API.list}?${new URLSearchParams({ q: settled })}`),
     enabled: isOpen,
     placeholderData: keepPreviousData,
   });

@@ -30,10 +30,25 @@ export function readQuery<T>(request: Request, schema: z.ZodType<T>): T {
   return parseInput(Object.fromEntries(new URL(request.url).searchParams), schema);
 }
 
-/** The `[id]` of a dynamic route; anything that is not a UUID cannot exist. */
-export async function readIdParam(context: { params: Promise<{ id: string }> }): Promise<string> {
-  const { id } = await context.params;
+/** An id from a dynamic route; anything that is not a UUID cannot exist. */
+export async function readIdParam<Key extends string = "id">(
+  context: { params: Promise<Record<Key, string>> },
+  key: Key = "id" as Key,
+): Promise<string> {
+  const id = (await context.params)[key];
   if (z.uuid().safeParse(id).success) return id;
+  throw new AppError(ERROR_CODES.notFound, GENERIC_MESSAGES.notFound, HTTP_STATUS.notFound);
+}
+
+/** A part of a dynamic route that must be one of these words. */
+export async function readChoiceParam<const Choice extends string>(
+  context: { params: Promise<Record<string, string>> },
+  key: string,
+  choices: readonly Choice[],
+): Promise<Choice> {
+  const value = (await context.params)[key];
+  const found = choices.find((choice) => choice === value);
+  if (found) return found;
   throw new AppError(ERROR_CODES.notFound, GENERIC_MESSAGES.notFound, HTTP_STATUS.notFound);
 }
 

@@ -92,3 +92,6 @@ export function monthGrid(day: string): { blanks: number; days: string[] } {
   );
   return { blanks, days };
 }
+
+/** The calendar year at the institute. */
+export const currentYear = (now = new Date()) => Number(toLocalDate(now).slice(0, 4));

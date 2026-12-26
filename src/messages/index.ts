@@ -260,5 +260,6 @@ export const VIDEO_RESPONSES = {
 } as const;
 
 export * from "./banners";
+export * from "./courses";
 export * from "./gallery";
 export * from "./leads";

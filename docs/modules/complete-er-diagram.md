@@ -19,15 +19,12 @@ erDiagram
     media_assets o|..o{ banners : "desktop image"
     media_assets o|..o{ banners : "mobile image"
     media_assets ||--o| gallery_photos : "file"
-    courses ||--o{ course_modes : "offered as"
-    courses ||--o{ course_target_years : "targets"
-    target_years ||--o{ course_target_years : "used by"
     courses ||--o{ syllabus_modules : "contains"
     courses ||--o{ course_features : "includes"
     features ||--o{ course_features : "ticked in"
     courses ||--o{ preview_lectures : "previews"
     courses ||--o{ course_faqs : "answers"
-    saved_faqs o|..o{ course_faqs : "copied into"
+    faqs ||--o{ course_faqs : "used in"
     courses o|..o{ batches : "scheduled as"
     courses o|..o{ leads : "interests"
     leads o|..o{ notifications : "raises"
@@ -75,13 +72,17 @@ erDiagram
         text name
         text slug UK "nullable"
         course_category category "nullable"
+        delivery_mode mode "nullable"
         text duration_label "nullable"
         course_language language "nullable"
         student_type student_type "nullable"
+        smallint[] target_years
         varchar short_description "nullable"
         varchar long_description "nullable"
         uuid thumbnail_asset_id FK "nullable"
         uuid brochure_asset_id FK "nullable"
+        numeric fee_inr "nullable"
+        numeric original_fee_inr "nullable"
         boolean is_fee_tba
         boolean allow_instalments
         text upclass_checkout_url "nullable"
@@ -95,20 +96,6 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
     }
-    course_modes {
-        uuid course_id PK, FK
-        delivery_mode mode PK
-        numeric fee_inr "nullable"
-        numeric original_fee_inr "nullable"
-    }
-    target_years {
-        smallint year PK
-        boolean is_active
-    }
-    course_target_years {
-        uuid course_id PK, FK
-        smallint year PK, FK
-    }
     syllabus_modules {
         uuid id PK
         uuid course_id FK
@@ -116,19 +103,7 @@ erDiagram
         text topics "nullable"
         int lecture_count "nullable"
         text estimated_duration "nullable"
-        int sort_order
-    }
-    features {
-        uuid id PK
-        text title
-        text short_note "nullable"
-        boolean is_reusable
-        int sort_order
-    }
-    course_features {
-        uuid course_id PK, FK
-        uuid feature_id PK, FK
-        int sort_order
+        timestamptz created_at
     }
     preview_lectures {
         uuid id PK
@@ -137,22 +112,31 @@ erDiagram
         text video_url
         int duration_seconds "nullable"
         text topic_tag "nullable"
-        int sort_order
+        timestamptz created_at
     }
-    saved_faqs {
+    features {
         uuid id PK
-        text chip_label
+        text title
+        text short_note "nullable"
+        boolean is_reusable
+        timestamptz created_at
+    }
+    course_features {
+        uuid course_id PK, FK
+        uuid feature_id PK, FK
+        timestamptz created_at
+    }
+    faqs {
+        uuid id PK
         text question
         text answer
+        boolean is_reusable
         timestamptz created_at
     }
     course_faqs {
-        uuid id PK
-        uuid course_id FK
-        uuid saved_faq_id FK "nullable"
-        text question
-        text answer
-        int sort_order
+        uuid course_id PK, FK
+        uuid faq_id PK, FK
+        timestamptz created_at
     }
     batches {
         uuid id PK
@@ -245,17 +229,17 @@ erDiagram
 
 ## 2. Which module owns which table
 
-| Module                                 | Tables                                                                                                                                                               |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Authentication](01-authentication.md) | `auth_users`, `admin_profiles`                                                                                                                                       |
-| [Dashboard](02-dashboard.md)           | `notifications` (all cards are calculated)                                                                                                                           |
-| [Leads](03-leads.md)                   | `leads`                                                                                                                                                              |
-| [Courses](04-courses.md)               | `courses`, `course_modes`, `target_years`, `course_target_years`, `syllabus_modules`, `features`, `course_features`, `preview_lectures`, `saved_faqs`, `course_faqs` |
-| [Batches](05-batches.md)               | `batches`                                                                                                                                                            |
-| [Banners](06-banners.md)               | `banners`                                                                                                                                                            |
-| [YouTube Videos](07-youtube-videos.md) | `youtube_videos`                                                                                                                                                     |
-| [Gallery](08-gallery.md)               | `gallery_photos`                                                                                                                                                     |
-| Shared                                 | `media_assets`                                                                                                                                                       |
+| Module                                 | Tables                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [Authentication](01-authentication.md) | `auth_users`, `admin_profiles`                                                                          |
+| [Dashboard](02-dashboard.md)           | `notifications` (all cards are calculated)                                                              |
+| [Leads](03-leads.md)                   | `leads`                                                                                                 |
+| [Courses](04-courses.md)               | `courses`, `syllabus_modules`, `preview_lectures`, `features`, `course_features`, `faqs`, `course_faqs` |
+| [Batches](05-batches.md)               | `batches`                                                                                               |
+| [Banners](06-banners.md)               | `banners`                                                                                               |
+| [YouTube Videos](07-youtube-videos.md) | `youtube_videos`                                                                                        |
+| [Gallery](08-gallery.md)               | `gallery_photos`                                                                                        |
+| Shared                                 | `media_assets`                                                                                          |
 
 ## 3. Shared table
 
@@ -288,15 +272,12 @@ One row per file in Supabase Storage.
 | `banners.desktop_asset_id`       | `media_assets`   | RESTRICT  |
 | `banners.mobile_asset_id`        | `media_assets`   | RESTRICT  |
 | `gallery_photos.asset_id`        | `media_assets`   | RESTRICT  |
-| `course_modes.course_id`         | `courses`        | CASCADE   |
-| `course_target_years.course_id`  | `courses`        | CASCADE   |
-| `course_target_years.year`       | `target_years`   | RESTRICT  |
 | `syllabus_modules.course_id`     | `courses`        | CASCADE   |
 | `course_features.course_id`      | `courses`        | CASCADE   |
-| `course_features.feature_id`     | `features`       | RESTRICT  |
+| `course_features.feature_id`     | `features`       | CASCADE   |
 | `preview_lectures.course_id`     | `courses`        | CASCADE   |
 | `course_faqs.course_id`          | `courses`        | CASCADE   |
-| `course_faqs.saved_faq_id`       | `saved_faqs`     | SET NULL  |
+| `course_faqs.faq_id`             | `faqs`           | CASCADE   |
 | `batches.course_id`              | `courses`        | SET NULL  |
 | `leads.course_id`                | `courses`        | SET NULL  |
 | `notifications.lead_id`          | `leads`          | CASCADE   |
@@ -320,7 +301,7 @@ One row per file in Supabase Storage.
 - Unique: `courses.slug`, `media_assets.storage_path`, `youtube_videos.youtube_video_id`, `gallery_photos.asset_id`.
 - Checks: fees `>= 0`; `original_fee_inr >= fee_inr`; `class_end_time > class_start_time`; `ends_on >= starts_on`.
 - Banner exclusion constraint: see [Banners](06-banners.md).
-- Indexes on every foreign key, plus `courses(status, is_visible)`, `batches(status, start_date)`, `leads(status, received_at)`, `notifications(recipient_id, read_at)`.
+- Indexes on every foreign key, plus `courses(status, is_visible)`, `courses(target_years)` (GIN), `batches(status, start_date)`, `leads(status, received_at)`, `notifications(recipient_id, read_at)`.
 - `updated_at` is maintained by a trigger.
 - `admin_profiles` and `media_assets` reference each other: create both tables first, then add the two foreign keys.
 - Row Level Security is enabled on every table. Anonymous users get no direct access to `leads`, `notifications` or `admin_profiles`.

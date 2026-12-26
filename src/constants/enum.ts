@@ -112,3 +112,69 @@ export const IMAGE_TYPE_LABELS: Record<string, string> = {
   "image/png": "PNG",
   "image/webp": "WebP",
 };
+
+/** Matches the `course_category` database enum. */
+export const COURSE_CATEGORIES = [
+  "PRELIMS_MAINS",
+  "PRELIMS_MAINS_INTERVIEW",
+  "MAINS_INTERVIEW",
+  "GS_MODULE",
+  "OPTIONAL_SUBJECT",
+] as const;
+export type CourseCategory = (typeof COURSE_CATEGORIES)[number];
+
+export const COURSE_CATEGORY_LABELS: Record<CourseCategory, string> = {
+  PRELIMS_MAINS: "Prelims + Mains",
+  PRELIMS_MAINS_INTERVIEW: "Prelims + Mains + Interview",
+  MAINS_INTERVIEW: "Mains + Interview",
+  GS_MODULE: "GS Module",
+  OPTIONAL_SUBJECT: "Optional Subject",
+};
+
+/** Matches the `delivery_mode` database enum. A course has exactly one. */
+export const COURSE_MODES = ["ONLINE", "OFFLINE", "HYBRID"] as const;
+export type CourseMode = (typeof COURSE_MODES)[number];
+
+export const COURSE_MODE_LABELS: Record<CourseMode, string> = {
+  ONLINE: "Online",
+  OFFLINE: "Offline",
+  HYBRID: "Hybrid",
+};
+
+/** Matches the `course_language` database enum. */
+export const COURSE_LANGUAGES = ["ENGLISH", "HINGLISH", "HINDI"] as const;
+export type CourseLanguage = (typeof COURSE_LANGUAGES)[number];
+
+export const COURSE_LANGUAGE_LABELS: Record<CourseLanguage, string> = {
+  ENGLISH: "English",
+  HINGLISH: "Bilingual (Hinglish)",
+  HINDI: "Hindi",
+};
+
+/** Matches the `student_type` database enum. */
+export const STUDENT_TYPES = ["ALL", "BEGINNERS", "PROFESSIONALS", "REPEATERS"] as const;
+export type StudentType = (typeof STUDENT_TYPES)[number];
+
+export const STUDENT_TYPE_LABELS: Record<StudentType, string> = {
+  ALL: "All Aspirants",
+  BEGINNERS: "Beginners (First Attempt)",
+  PROFESSIONALS: "Working Professionals",
+  REPEATERS: "Repeaters / Mains Ready",
+};
+
+/** Matches the `course_status` database enum, in the order of the list tabs. */
+export const COURSE_STATUSES = ["PUBLISHED", "UPCOMING", "DRAFT", "CLOSED"] as const;
+export type CourseStatus = (typeof COURSE_STATUSES)[number];
+
+export const COURSE_STATUS_LABELS: Record<CourseStatus, string> = {
+  PUBLISHED: "Published",
+  UPCOMING: "Upcoming",
+  DRAFT: "Draft",
+  CLOSED: "Closed",
+};
+
+/** The things a course has many of. */
+export const COURSE_ITEM_KINDS = ["modules", "lectures", "features", "faqs"] as const;
+export type CourseItemKind = (typeof COURSE_ITEM_KINDS)[number];
+/** The two kinds that are shared between courses, so they are ticked rather than owned. */
+export type SharedItemKind = "features" | "faqs";

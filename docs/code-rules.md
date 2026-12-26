@@ -202,7 +202,7 @@ The checklist in section 12 is stricter (file 300, function 40, component 150); 
 2. **No query inside a loop** (N+1). Fetch with `.in("id", ids)`, index results in a `Map`, then loop.
 3. Always use `.select()` with only the columns needed for list endpoints.
 4. Multi-step writes that must succeed together use a database function from a migration (section 8.1), not multiple client queries.
-5. **New data is always on top.** Every list shown to a user (tables, dropdown options, activity notes) is ordered newest first in the query, with a tie-breaker: `created_at desc, id desc` (or the record's own received time). Do not add a "Move to top" action or a `sort_order` column unless the user asks for one. The one exception is a sequence inside a single record (a course's syllabus modules, preview lectures, FAQs and features), which keeps the order the admin gives it.
+5. **New data is always on top.** Every list shown to a user (tables, dropdown options, activity notes) is ordered newest first in the query, with a tie-breaker: `created_at desc, id desc` (or the record's own received time). Do not add a "Move to top" action or a `sort_order` column unless the user asks for one. This includes the items inside a record, such as a course's syllabus modules, preview lectures, FAQs and features.
 6. Every list endpoint is paginated. Use `paginationSchema` and the constants in `src/constants/index.ts` for the default and maximum page size.
 7. Schema changes only through a committed file in `supabase/migrations`. Never edit the hosted database by hand. Renaming/dropping a column needs approval first (section 11).
 8. Heavy or slow work (emails, exports, imports, image processing) goes to a background job/queue, not the request.

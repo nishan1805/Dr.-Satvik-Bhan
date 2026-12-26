@@ -120,3 +120,42 @@ export const GALLERY_UPLOAD = {
 } as const;
 export const GALLERY_LIMITS = { title: 120, altText: 200, fileName: 200 } as const;
 export const GALLERY_BUCKET = "gallery";
+
+/** Field limits of a course and its content; they match the checks in the database. */
+export const COURSE_LIMITS = {
+  name: 160,
+  duration: 60,
+  shortDescription: 160,
+  longDescription: 1200,
+  fee: 9_999_999,
+  url: 500,
+  slug: 80,
+  pageTitle: 160,
+  itemTitle: 160,
+  topics: 1000,
+  lectureCount: 1000,
+  estimatedDuration: 60,
+  topicTag: 60,
+  featureTitle: 120,
+  featureNote: 200,
+  question: 300,
+  answer: 2000,
+  fileName: 200,
+} as const;
+
+/** Course files; the storage bucket enforces the types and the larger size. */
+export const COURSE_UPLOADS = {
+  thumbnail: { maxBytes: 1_048_576, types: ["image/jpeg", "image/png"] },
+  brochure: { maxBytes: 10_485_760, types: ["application/pdf"] },
+} as const;
+export type CourseFileKind = keyof typeof COURSE_UPLOADS;
+export const COURSE_BUCKET = "courses";
+
+/** Target years offered: this year and `ahead` more; the list filter also looks `past` back. */
+export const TARGET_YEARS = { ahead: 3, past: 2 } as const;
+
+/** Sites a free preview lecture may be on, subdomains included. */
+export const LECTURE_HOSTS = ["upclass.in", "youtube.com", "youtu.be"] as const;
+
+/** Where a course page lives on the website, before its slug. */
+export const WEBSITE_COURSE_PATH = "/courses/";

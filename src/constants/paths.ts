@@ -48,6 +48,10 @@ export const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
 /** Admin sections. */
 export const LEADS_PATH = "/leads";
 export const COURSES_PATH = "/courses";
+export const NEW_COURSE_PATH = "/courses/new";
+/** A wizard step of a course; without one, its review page. */
+export const editCoursePath = (id: string, step?: number) =>
+  `/courses/${id}/edit${step ? `?step=${step}` : ""}`;
 export const BATCHES_PATH = "/batches";
 export const BANNERS_PATH = "/banners";
 export const VIDEOS_PATH = "/youtube-videos";
@@ -62,8 +66,18 @@ export const LEADS_API = {
   export: "/leads/export",
 } as const;
 
-/** Course options for dropdowns, relative to API_V1_PATH. */
-export const COURSES_API = "/courses";
+/** Course endpoints, relative to API_V1_PATH. `list` also serves the dropdown options. */
+export const COURSES_API = {
+  list: "/courses",
+  course: (id: string) => `/courses/${id}`,
+  status: (id: string) => `/courses/${id}/status`,
+  duplicate: (id: string) => `/courses/${id}/duplicate`,
+  items: (id: string, kind: string) => `/courses/${id}/${kind}`,
+  item: (id: string, kind: string, itemId: string) => `/courses/${id}/${kind}/${itemId}`,
+  bulk: "/courses/bulk",
+  export: "/courses/export",
+  uploadUrls: "/courses/upload-urls",
+} as const;
 
 /** Banner endpoints, relative to API_V1_PATH. */
 export const BANNERS_API = {

@@ -7,9 +7,26 @@ import * as repository from "./media.repository";
 
 // The first bytes say what a file really is, whatever its name or declared type.
 const SIGNATURES = [
-  { mime: "image/png", extension: "png", bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
-  { mime: "image/jpeg", extension: "jpg", bytes: [0xff, 0xd8, 0xff] },
+  { mime: "image/png", extension: "png", parts: [{ at: 0, bytes: "\x89PNG\r\n\x1a\n" }] },
+  { mime: "image/jpeg", extension: "jpg", parts: [{ at: 0, bytes: "\xff\xd8\xff" }] },
+  {
+    mime: "image/webp",
+    extension: "webp",
+    parts: [
+      { at: 0, bytes: "RIFF" },
+      { at: 8, bytes: "WEBP" },
+    ],
+  },
 ];
+const SIGNATURE_LENGTH = 12;
+
+function detectType(start: Uint8Array) {
+  return SIGNATURES.find((type) =>
+    type.parts.every(({ at, bytes }) =>
+      [...bytes].every((char, index) => start[at + index] === char.charCodeAt(0)),
+    ),
+  );
+}
 
 export type CheckedImage = {
   bytes: ArrayBuffer;
@@ -27,9 +44,11 @@ function invalidImage(field: string, message: string): AppError {
 export async function checkImage(file: File, field: string): Promise<CheckedImage> {
   if (file.size > IMAGE_UPLOAD.maxBytes) throw invalidImage(field, VALIDATION_MESSAGES.imageSize);
   const bytes = await file.arrayBuffer();
-  const start = new Uint8Array(bytes, 0, Math.min(8, bytes.byteLength));
-  const found = SIGNATURES.find((type) => type.bytes.every((byte, index) => start[index] === byte));
-  if (!found) throw invalidImage(field, VALIDATION_MESSAGES.imageType);
+  const found = detectType(new Uint8Array(bytes));
+  const allowed: readonly string[] = IMAGE_UPLOAD.types;
+  if (!found || !allowed.includes(found.mime)) {
+    throw invalidImage(field, VALIDATION_MESSAGES.imageType);
+  }
   return { bytes, mime: found.mime, extension: found.extension, name: file.name.slice(0, 200) };
 }
 
@@ -67,3 +86,17 @@ export async function discardImages(bucket: string, assetIds: string[]): Promise
 
 /** The address a browser loads the file from. */
 export const fileUrl = (bucket: string, path: string) => repository.publicUrl(bucket, path);
+
+/** A new name in the bucket and the one-time address the browser uploads it to. */
+export async function createUploadTarget(bucket: string, mime: string) {
+  const extension = SIGNATURES.find((type) => type.mime === mime)?.extension;
+  const path = `${randomUUID()}.${extension}`;
+  return { path, url: await repository.createUploadUrl(bucket, path) };
+}
+
+/** What an uploaded file really is, or null when it is missing or not an image. */
+export async function inspectUpload(bucket: string, path: string) {
+  const file = await repository.readFileStart(bucket, path, SIGNATURE_LENGTH);
+  const type = file && detectType(file.bytes);
+  return file && type ? { mime: type.mime, size: file.size } : null;
+}

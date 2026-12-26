@@ -95,3 +95,6 @@ export function formatDuration(iso: string): string | null {
   if (!allHours) return `${minutes}:${tail}`;
   return `${allHours}:${String(minutes).padStart(2, "0")}:${tail}`;
 }
+
+/** A storage name this app generated for a gallery upload. */
+export const UPLOAD_NAME = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(png|jpg|webp)$/;

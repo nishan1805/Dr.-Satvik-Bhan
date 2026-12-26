@@ -110,3 +110,13 @@ export const YOUTUBE_CACHE_SECONDS = 3600;
 export const YOUTUBE_API_URL = "https://www.googleapis.com/youtube/v3/videos";
 export const YOUTUBE_OEMBED_URL = "https://www.youtube.com/oembed";
 export const YOUTUBE_THUMBNAIL_URL = "https://i.ytimg.com/vi";
+
+/** Gallery photos; the storage bucket enforces the same size and types. */
+export const GALLERY_UPLOAD = {
+  maxBytes: 5_242_880,
+  types: ["image/jpeg", "image/png", "image/webp"],
+  /** Photos sent in one go. */
+  maxFiles: 20,
+} as const;
+export const GALLERY_LIMITS = { title: 120, altText: 200, fileName: 200 } as const;
+export const GALLERY_BUCKET = "gallery";

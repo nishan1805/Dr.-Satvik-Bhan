@@ -72,3 +72,12 @@ export function apiSendForm<T>(
   const headers = { accept: "application/json", [FORM_REQUEST_HEADER]: FORM_REQUEST_VALUE };
   return send<T>(path, { method, headers, body });
 }
+
+/** Sends one file straight to a one-time storage address. False when it did not arrive. */
+export async function apiUploadFile(url: string, file: File): Promise<boolean> {
+  const headers = { "content-type": file.type };
+  return fetch(url, { method: "PUT", headers, body: file }).then(
+    (response) => response.ok,
+    () => false,
+  );
+}

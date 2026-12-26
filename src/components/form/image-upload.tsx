@@ -7,8 +7,8 @@ import { Icon } from "../icon";
 
 type Labels = { drop: string; browse: string; remove: string; change: string };
 
-/** The picked file as a data address the browser can show. */
-function usePreview(file: File | null): string | null {
+/** A picked file as a data address the browser can show. */
+export function useFilePreview(file: File | null): string | null {
   const [read, setRead] = useState<{ file: File; url: string } | null>(null);
   useEffect(() => {
     if (!file) return;
@@ -73,7 +73,7 @@ export function ImageUpload({
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const preview = usePreview(file);
+  const preview = useFilePreview(file);
   const shown = file ? preview : url;
   const onDrop = (event: DragEvent) => {
     event.preventDefault();

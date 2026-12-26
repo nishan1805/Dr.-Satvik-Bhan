@@ -75,3 +75,11 @@ export function listHref(
   });
   return search.size ? `${path}?${search}` : path;
 }
+
+const MEGABYTE = 1_048_576;
+
+/** "1.8 MB", or "240 KB" for small files. */
+export const formatFileSize = (bytes: number) =>
+  bytes >= MEGABYTE
+    ? `${(bytes / MEGABYTE).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;

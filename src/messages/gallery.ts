@@ -1,0 +1,55 @@
+// Text of the Gallery module. Imported through `@/messages`.
+
+/** Copy of the gallery screens. */
+export const GALLERY_MESSAGES = {
+  title: "Gallery",
+  intro: "Photos of A Look Inside Our Institute, newest first.",
+  upload: "Upload photos",
+  searchPlaceholder: "Search photos",
+  edit: "Edit",
+  remove: (title: string) => `Delete ${title}`,
+  visibleSwitch: (title: string) => `Show ${title} on the website`,
+  active: "Active",
+  hidden: "Hidden",
+  noun: "photos",
+  empty: "No photos match this search.",
+  noneTitle: "No photos added yet",
+  noneYet: "Upload photos to show them in A Look Inside Our Institute.",
+  resetFilters: "Clear search",
+  loading: "Loading photos",
+  drop: "Drop photos here or",
+  browse: "browse",
+  dropHint: "PNG, JPG, WebP up to 5 MB each",
+  ready: (count: number) => `${count} photo${count === 1 ? "" : "s"} ready to upload`,
+  rejected: (name: string, reason: string) => `${name}: ${reason}`,
+  removeFile: (name: string) => `Remove ${name}`,
+  fileFacts: (size: string, type: string) => `${size} · ${type}`,
+  titleField: "Title",
+  altField: "Alt Text",
+  show: "Show on website",
+  showHint: "Photos appear in A Look Inside Our Institute as soon as they upload",
+  showOneHint: "Visible in A Look Inside Our Institute",
+  uploading: "Uploading…",
+  uploadFailed: "A photo could not be uploaded. Please try again.",
+  editTitle: "Edit photo",
+  save: "Save changes",
+  saving: "Saving…",
+  cancel: "Cancel",
+  deletePhoto: "Delete photo",
+  deleteTitle: "Delete this photo?",
+  deleteOne: (title: string) =>
+    `“${title}” will be removed from the website gallery. This cannot be undone.`,
+  deleting: "Deleting…",
+} as const;
+
+/** Messages the gallery API sends back. */
+export const GALLERY_RESPONSES = {
+  ready: "Ready to upload.",
+  uploaded: (count: number) => (count === 1 ? "Photo uploaded." : `${count} photos uploaded.`),
+  saved: "Photo saved.",
+  shown: "Photo is shown on the website.",
+  hidden: "Photo is hidden from the website.",
+  deleted: "Photo deleted.",
+  notFound: "This photo no longer exists.",
+  badUpload: (name: string) => `“${name}” did not upload as a valid image. Please add it again.`,
+} as const;

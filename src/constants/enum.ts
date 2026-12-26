@@ -105,3 +105,10 @@ export const BANNER_STATUS_LABELS: Record<BannerStatus, string> = {
   INACTIVE: "Inactive",
   DRAFT: "Draft",
 };
+
+/** Short name of an image type, as shown beside a file. */
+export const IMAGE_TYPE_LABELS: Record<string, string> = {
+  "image/jpeg": "JPG",
+  "image/png": "PNG",
+  "image/webp": "WebP",
+};

@@ -54,3 +54,27 @@ export async function deleteUnusedAssets(ids: string[]): Promise<string[]> {
   if (error) fail("delete", error.code);
   return data as string[];
 }
+
+/** A one-time address that accepts one file at this path. */
+export async function createUploadUrl(bucket: string, path: string): Promise<string> {
+  const storage = createUntypedAdminClient().storage.from(bucket);
+  const { data, error } = await storage.createSignedUploadUrl(path);
+  if (error) fail("sign", error.name);
+  return data.signedUrl;
+}
+
+/** The first bytes of a public file and its full size; null when there is no such file. */
+export async function readFileStart(
+  bucket: string,
+  path: string,
+  length: number,
+): Promise<{ bytes: Uint8Array; size: number } | null> {
+  const headers = { range: `bytes=0-${length - 1}` };
+  const response = await fetch(publicUrl(bucket, path), { headers, cache: "no-store" });
+  if (response.status === 400 || response.status === 404) return null;
+  if (!response.ok) fail("check", String(response.status));
+  // "bytes 0-11/34567" for a part, or only a length when the whole file came.
+  const total = response.headers.get("content-range")?.split("/")[1];
+  const size = Number(total ?? response.headers.get("content-length"));
+  return { bytes: new Uint8Array(await response.arrayBuffer()), size };
+}

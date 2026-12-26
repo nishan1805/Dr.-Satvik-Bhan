@@ -81,5 +81,12 @@ export const VIDEOS_API = {
   lookup: "/videos/lookup",
 } as const;
 
+/** Gallery endpoints, relative to API_V1_PATH. */
+export const GALLERY_API = {
+  photos: "/gallery",
+  photo: (id: string) => `/gallery/${id}`,
+  uploadUrls: "/gallery/upload-urls",
+} as const;
+
 /** Opens a WhatsApp chat; the number follows without "+". */
 export const WHATSAPP_URL = "https://wa.me/";

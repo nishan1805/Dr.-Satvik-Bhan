@@ -144,6 +144,11 @@ export const VALIDATION_MESSAGES = {
   bannerName: "Enter a banner name of up to 160 characters.",
   redirectUrl: "Enter a https:// link, a path such as /courses, or an anchor such as #contact.",
   endBeforeStart: "The end date cannot be before the start date.",
+  photoTitle: "Enter a title of up to 120 characters.",
+  altText: "Describe the photo in up to 200 characters.",
+  photoType: "Use a PNG, JPG or WebP image.",
+  photoSize: "Each photo must be 5 MB or smaller.",
+  photoCount: "Upload at most 20 photos at a time.",
   videoLink: "Paste a YouTube video link.",
   videoTitle: "Enter a title of up to 100 characters.",
   startPassed: "Choose today or a later start date.",
@@ -255,4 +260,5 @@ export const VIDEO_RESPONSES = {
 } as const;
 
 export * from "./banners";
+export * from "./gallery";
 export * from "./leads";

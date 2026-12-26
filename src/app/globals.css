@@ -1,10 +1,34 @@
 @import "tailwindcss";
 
+/* `inline` so the variables set by next/font on <html> are read where they are used. */
+@theme inline {
+  --font-sans: var(--font-poppins), var(--font-poppins-ext), ui-sans-serif, system-ui, sans-serif;
+}
+
 @theme {
   --color-brand-50: #fff4ed;
-  --color-brand-500: #ea580c;
+  --color-brand-500: #d9480f;
   --color-brand-700: #9a3412;
+
+  /* Admin palette, taken from the Figma file. */
+  --color-canvas: #f8f8f8;
+  --color-ink: #101010;
+  --color-text: #212121;
+  --color-muted: #525252;
+  --color-subtle: #71717a;
+  --color-line: #dcdcdc;
+  --color-line-soft: #e4e4e7;
+  --color-field: #bababa;
+  --color-hover: #f4f4f5;
+  --color-panel: #f9fafb;
+  --color-danger: #c53220;
+  --color-danger-strong: #992719;
+  --color-danger-soft: #fbebe9;
+  --color-warning-strong: #866e2b;
+  --color-warning-soft: #fefaed;
   --radius-card: 0.75rem;
+  --shadow-popover: 0 4px 16px 0 #00000014;
+  --shadow-modal: 0 12px 32px -4px #00000024;
 }
 
 :root {
@@ -13,4 +37,12 @@
 
 body {
   @apply bg-white text-slate-900;
+}
+
+/* Tailwind 4 leaves buttons with the arrow cursor. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }

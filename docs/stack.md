@@ -78,10 +78,10 @@ exclusions (`minimumReleaseAgeExclude`) there. It does not define workspaces.
 
 Copy `.env.example` to `.env`; real `.env*` files are git-ignored.
 
-- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` — server only.
+- `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` — server only.
+- `SUPABASE_DB_URL` — only for applying migrations; the app never reads it.
 - `API_INTERNAL_SECRET` — server only, service-to-service calls.
 - `NEXT_PUBLIC_SITE_URL` — browser safe.
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — browser safe, never secrets.
 
 ## Status
 

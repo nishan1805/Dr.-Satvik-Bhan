@@ -1,0 +1,37 @@
+import type { z } from "zod";
+import { ERROR_CODES, HTTP_STATUS } from "@/constants";
+import { VALIDATION_MESSAGES } from "@/messages";
+import { AppError } from "./errors";
+
+function invalidRequest(message: string, fields?: Record<string, string>): AppError {
+  return new AppError(ERROR_CODES.validation, message, HTTP_STATUS.badRequest, fields);
+}
+
+/** The first message of each field that failed. */
+function toFieldErrors(issues: z.ZodError["issues"]): Record<string, string> {
+  const fields: Record<string, string> = {};
+  for (const { path, message } of issues) {
+    if (path.length) fields[String(path[0])] ??= message;
+  }
+  return fields;
+}
+
+/** Reads and validates a JSON body. Requiring JSON also blocks cross-site form posts. */
+export async function readJsonBody<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
+  if (!request.headers.get("content-type")?.startsWith("application/json")) {
+    throw invalidRequest(VALIDATION_MESSAGES.invalidRequest);
+  }
+  const body: unknown = await request.json().catch(() => null);
+  const result = schema.safeParse(body);
+  if (!result.success) {
+    const { issues } = result.error;
+    const message = issues[0]?.message ?? VALIDATION_MESSAGES.invalidRequest;
+    throw invalidRequest(message, toFieldErrors(issues));
+  }
+  return result.data;
+}
+
+/** Best-effort caller address for rate limiting; only as trustworthy as the hosting proxy. */
+export function readClientIp(request: Request): string {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+}

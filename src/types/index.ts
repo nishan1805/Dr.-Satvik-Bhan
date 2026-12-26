@@ -1,8 +1,15 @@
 /** Success envelope returned by every v1 endpoint. */
-export type ApiSuccess<T> = { ok: true; data: T };
+export type ApiSuccess<T> = { ok: true; message: string; data: T };
+
+/** Field name to the sentence shown under that field. */
+export type ApiFieldErrors = Record<string, string>;
 
 /** Error envelope returned by every v1 endpoint. */
-export type ApiError = { ok: false; error: { code: string; message: string } };
+export type ApiError = {
+  ok: false;
+  message: string;
+  error: { code: string; fields?: ApiFieldErrors };
+};
 
 /** Success envelope that also carries list pagination metadata. */
 export type ApiListSuccess<T> = ApiSuccess<T[]> & {

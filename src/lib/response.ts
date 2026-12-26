@@ -1,15 +1,19 @@
-import type { ApiError, ApiSuccess } from "@/types";
 import { NextResponse } from "next/server";
 import { HTTP_STATUS } from "@/constants";
+import type { ApiError, ApiFieldErrors, ApiSuccess } from "@/types";
 
 /** Returns the standard success envelope. */
-export function ok<T>(data: T): NextResponse {
-  const body: ApiSuccess<T> = { ok: true, data };
+export function ok<T>(data: T, message: string): NextResponse {
+  const body: ApiSuccess<T> = { ok: true, message, data };
   return NextResponse.json(body, { status: HTTP_STATUS.ok });
 }
 
 /** Returns the standard error envelope with the given status. */
-export function fail(error: ApiError["error"], status: number): NextResponse {
-  const body: ApiError = { ok: false, error };
+export function fail(
+  failure: { code: string; message: string; fields?: ApiFieldErrors },
+  status: number,
+): NextResponse {
+  const { code, message, fields } = failure;
+  const body: ApiError = { ok: false, message, error: { code, fields } };
   return NextResponse.json(body, { status });
 }

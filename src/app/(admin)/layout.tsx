@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { QueryProvider } from "@/components";
 import { ADMIN_MESSAGES } from "@/messages";
 
 /** Admin shell. Search engines must never index these routes. */
@@ -10,9 +11,8 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <div className="min-h-dvh">
-      <header className="border-b p-4 font-semibold">{ADMIN_MESSAGES.name}</header>
-      {children}
+    <div className="min-h-dvh bg-canvas">
+      <QueryProvider>{children}</QueryProvider>
     </div>
   );
 }

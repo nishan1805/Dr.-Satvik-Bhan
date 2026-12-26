@@ -10,6 +10,9 @@ Words **MUST** / **MUST NOT** are hard rules. **SHOULD** means "do it unless you
 **Stack assumed** (change this block if your stack differs, then keep the rest consistent):
 Next.js 16 (App Router) · TypeScript `strict` · pnpm, one package, no workspaces/Turbo · Supabase (PostgreSQL) · Zod · Tailwind CSS.
 
+**Current phase:** the admin panel and its API only. Public website pages start after the admin is complete.
+Module designs (flows, ER diagrams, fields) are in [`docs/modules/`](modules/README.md).
+
 ---
 
 ## 1. Goal: easy to read, easy to change
@@ -41,14 +44,14 @@ project-root/
 │  │  ├─ not-found.tsx
 │  │  ├─ sitemap.ts
 │  │  └─ robots.ts
-│  ├─ proxy.ts                      Auth guard for admin routes (Next 16 convention).
+│  ├─ proxy.ts                      Auth guard, deny by default (Next 16 convention, section 9.4).
 │  ├─ modules/<module>/
 │  │  ├─ <module>.service.ts        Business rules.
 │  │  └─ <module>.repository.ts     The ONLY place that talks to Supabase for this module.
 │  ├─ lib/                          supabase, env, errors, response helpers, with-handler, api-client.
 │  ├─ schemas/index.ts              All Zod schemas + inferred types (API, forms, pagination).
 │  ├─ types/index.ts                API response envelope types (ApiSuccess, ApiError…).
-│  ├─ components/                   Shared React components (button, table, dialog, form fields).
+│  ├─ components/                   Shared React components: overlay/, form/, data/, layout/ (section 9.3).
 │  ├─ constants/index.ts            All constants, grouped by domain (roles, HTTP, pagination, session…).
 │  ├─ messages/index.ts             All user-facing copy, grouped by domain (generic, site, admin…).
 │  └─ features/<feature>/
@@ -93,6 +96,7 @@ app-wide components that are used in more than one feature live in
 ```
 Backend:   route.ts → service → repository → src/lib/supabase
 Frontend:  page.tsx → feature component → use-*.ts hook → src/lib/api-client
+Server reads: page.tsx (Server Component) → service
 ```
 
 1. A client component MUST NOT import `src/lib/supabase`, `readServerEnv()` or anything server-only.
@@ -120,7 +124,7 @@ Frontend:  page.tsx → feature component → use-*.ts hook → src/lib/api-clie
 
 1. **Route handlers are thin:** authenticate, check permission, validate input with the Zod schema from `src/schemas`, call one service, return the result. No business logic, no Supabase.
 2. **Services own business rules.** A service MUST NOT read `Request`/`Response`/cookies. It receives plain, already-validated values.
-3. **Repositories own queries.** Services MUST NOT import `src/lib/supabase` directly.
+3. **Repositories own data access, and nothing else.** A function does one query or provider call and returns data or `null` (for example `getCourse(courseId)` returns the course or `null`), so every service can reuse it. Search for an existing one before writing a new query. A repository has no business decisions, `AppError` or user messages; it throws only when the database or provider fails. The service decides what a result means. Services MUST NOT import `src/lib/supabase` directly.
 4. **Pages are thin:** fetch or compose, render. Logic lives in hooks (client) or services (server).
 5. When moving code, keep the old import path working (re-export) until every caller is updated.
 
@@ -158,14 +162,22 @@ Frontend:  page.tsx → feature component → use-*.ts hook → src/lib/api-clie
 5. **One error mechanism.** Services throw `AppError(code, message, status)` from `src/lib/errors.ts`. A single `withHandler` wrapper (`src/lib/with-handler.ts`) converts it into the standard response. Never swallow an exception (`catch {}` with nothing in it).
 6. **One response shape** for the whole API (types defined in `src/types/index.ts`):
    ```ts
-   { ok: true, data: T }  |  { ok: false, error: { code: string, message: string } }
+   { ok: true, message: string, data: T }
+   { ok: false, message: string, error: { code: string, fields?: Record<string, string> } }
    ```
    Lists add `meta: { page, pageSize, total }`.
+   - Every success and failure carries a `message` written by the backend. Build responses only with `ok()` and `fail()`.
+   - The screen shows that `message`; it does not write its own sentence for an API result. Alert headings and button labels stay in the frontend.
+   - `error.fields` messages go under the matching form fields (`applyFieldErrors`).
 7. **Permission is checked in every route handler and every Server Action.** Hiding a button in the admin UI is not security. Admin pages are additionally guarded by `src/proxy.ts` and marked `noindex` in `(admin)/layout.tsx`.
 8. **Secrets:** read only through `src/lib/env.ts`. `readServerEnv()` owns server secrets; `readPublicEnv()` owns `NEXT_PUBLIC_*` values. Only `NEXT_PUBLIC_` variables may reach the browser, and they MUST NOT hold secrets. Never put secrets, tokens or personal data in code, logs or commits.
+   - Keep only variables that the code or a documented command uses, in `.env`, `.env.example` and `src/lib/env.ts`. Remove one when its last use goes. `.env.example` holds fake values only.
 9. Never build a query by string concatenation of user input. No raw SQL strings in app code.
 10. Never return a database row as-is. Map it to the type from `src/schemas` so internal fields (password hash, internal notes) cannot leak.
 11. Never log passwords, tokens, full request bodies or personal data.
+12. **A new password needs 8 to 72 characters with an uppercase letter, a lowercase letter, a number and a special character.** The rules live in `PASSWORD_RULES` and apply to reset, change and `admin:create`, not to sign-in. The Supabase dashboard setting MUST match.
+13. **Changing or resetting a password ends every session, including the current one.** The user signs in again with the new password.
+14. **A password travels only over HTTPS, in the body of a `POST` request.** Never put it in a URL, a query string or a log. Do not add a second layer of encryption in the browser unless the client or a security audit requires it.
 
 ## 8. Backend rules (`src/app/api/v1`, `src/modules`, `src/lib/supabase`)
 
@@ -185,9 +197,9 @@ Frontend:  page.tsx → feature component → use-*.ts hook → src/lib/api-clie
 ## 9. Frontend rules (`src/app`, `src/components`, `src/features`)
 
 1. TypeScript `strict`. No `any`; use `unknown` and narrow it. No `@ts-ignore` without a comment saying why.
-2. **Server Components by default.** Add `"use client"` only to the smallest component that needs state, effects or browser APIs. Do not put `"use client"` on a page or layout.
+2. **Render on the server as much as possible.** Server Components by default. A page reads its data in a Server Component by calling the service directly, not its own API. Add `"use client"` only to the smallest component that needs state, effects, event handlers or browser APIs. Do not put `"use client"` on a page or layout.
 3. Components are small (~150 lines). A component renders; a hook decides. Logic lives in `use-*.ts`, not in JSX.
-4. **All server calls go through `src/lib/api-client`.** A component never calls `fetch` directly. Client-side data uses one query library (TanStack Query) with query keys from constants.
+4. **All server calls from the browser go through `src/lib/api-client`.** A component never calls `fetch` directly. Client-side data uses one query library (TanStack Query) with query keys from constants.
 5. Reuse the shared components in `src/components`. Do not restyle the same thing twice; add a variant instead.
 6. Forms: React Hook Form + the Zod schema from `src/schemas`. Show field errors next to the field and the server error message above the form.
 7. **One root `loading.tsx` and one root `error.tsx` in `src/app` cover every route**, plus an empty-state component for lists. Never leave a blank screen. Add a nested `loading.tsx` / `error.tsx` only when a view needs a distinct skeleton or error UI.
@@ -197,9 +209,13 @@ Frontend:  page.tsx → feature component → use-*.ts hook → src/lib/api-clie
    - Use `dvh`, safe-area padding and container queries where they fit.
    - Respect `prefers-reduced-motion`.
 9. **Accessible by default:** real `button` / `a` / `label` elements, visible focus, text contrast, `alt` text, keyboard-usable dialogs and menus.
-10. Use `next/image` for images and `next/font` for fonts. Set `width`/`height` to avoid layout shift.
+10. Use `next/image` for images and `next/font/local` for fonts. Set `width`/`height` to avoid layout shift. **Poppins is the only font** (files in `src/app/fonts`, weights 400, 500, 600 and 700, used through `font-sans`). Do not add another font or load one from Google Fonts.
 11. Styling: Tailwind classes plus design tokens from `src/app/globals.css`. No inline `style={{}}` for static styles, no hard-coded colours or spacing outside tokens.
 12. No dead exports. Remove what nothing imports.
+13. **Buttons always show a pointer cursor** (`cursor: pointer`) when enabled. `globals.css` sets this once; do not override it.
+14. **Password fields use `PasswordInput`,** which shows and hides the value with eye icons, never with words.
+15. **A button that calls the server shows its progress** (for example "Logging out…") and stays disabled until the call ends.
+16. **Log out asks for confirmation** with `ConfirmDialog`.
 
 ### 9.1 Website (`src/app/(website)`) only
 
@@ -212,9 +228,38 @@ Frontend:  page.tsx → feature component → use-*.ts hook → src/lib/api-clie
 
 1. Every admin page lives under `(admin)`, inherits `robots: { index: false, follow: false }` from its layout, and is guarded by `src/proxy.ts`.
 2. Role/permission checks use the shared role constants in `src/constants/index.ts`. The sidebar hides what a role cannot open **and** the API still rejects it (section 7.7).
-3. List pages use one shared data-table pattern: server-side pagination, sorting, search, filters kept in the URL query string.
+3. List pages use one shared data-table pattern: server-side pagination, sorting, search, filters kept in the URL query string. Default 10 rows; the options are 10, 25 and 50.
 4. Destructive actions (delete, bulk update) ask for confirmation and say exactly what will be affected.
 5. After a successful mutation, show a toast and refresh only the affected data (invalidate that query key).
+
+### 9.3 Shared components: build once, reuse
+
+| Folder               | Components                                                                                                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components/overlay` | modal, confirm-dialog, drawer, dropdown-menu, popover, toast                                                                                                                  |
+| `components/form`    | form-field, text-input, password-input, textarea (with counter), select, multi-select, date-picker, time-picker, day-picker, toggle, checkbox, segmented-control, file-upload |
+| `components/data`    | data-table, pagination, status-tabs, search-input, filter-select, bulk-action-bar, status-badge, empty-state, sortable-grid                                                   |
+| `components/layout`  | sidebar, topbar, breadcrumb, page-header, stat-card, stepper                                                                                                                  |
+| `components`         | button (exists)                                                                                                                                                               |
+
+1. Features MUST use these. They MUST NOT build their own popup, dropdown, picker or table.
+2. Search this list and the folder before creating a component. Add a variant instead of copying one.
+3. Shared components do not fetch data, import from `src/features` or hold business text; they receive props.
+4. Form controls work with React Hook Form (`value`, `onChange`, `error`, `disabled`).
+5. Modals and drawers trap focus, close on Esc and return focus. Menus and pickers work with the keyboard.
+6. Pickers exchange plain strings: date `YYYY-MM-DD`, time `HH:mm`. Display format and `Asia/Kolkata` conversion live in one helper, `src/lib/date.ts`.
+7. A third-party UI library is imported only inside `src/components`, so it can be replaced in one place.
+8. Build the components a module needs before building that module's screens.
+
+### 9.4 Route protection: deny by default
+
+1. Every page and API route is protected unless it is on the public list in `src/constants/index.ts`.
+2. Public now: `/login`, `/forgot-password`, `/reset-password`, their auth API routes, the `/` placeholder, `/robots.txt`, `/sitemap.xml` and `/api/v1/health` (see item 6). Website routes are added to the list when the website starts.
+3. `src/proxy.ts` matches all routes except static assets and verifies the Supabase session. A cookie merely existing is not enough.
+4. Every admin route handler and Server Action also calls one shared `requireAdmin()` (session, active admin, role). The proxy alone is not security.
+5. Signed out: a page redirects to `/login?next=…`; an API returns 401 in the standard envelope. `next` MUST be a path on this site.
+6. Service-to-service routes (`/api/v1/health`) keep `requireInternalAccess`.
+7. Each new route is tested signed out before it is called done.
 
 ## 10. Testing and tooling
 
@@ -245,8 +290,13 @@ Frontend:  page.tsx → feature component → use-*.ts hook → src/lib/api-clie
 - [ ] No magic numbers/strings; constants and messages are grouped in the single shared files, not duplicated per module.
 - [ ] Schema-derived types come from `src/schemas`, envelope types from `src/types`; no `any`; Zod validation at every boundary.
 - [ ] Permission check present in every route handler / Server Action; admin routes guarded by `src/proxy.ts`.
+- [ ] Every new route is protected or on the public list, and was tried signed out (section 9.4).
+- [ ] Popups, dropdowns, pickers and tables come from `src/components`; no one-off copies (section 9.3).
 - [ ] No raw SQL, no query in a loop, lists have `.order()` and pagination (backend).
 - [ ] No secret or personal data in code/logs; env read through `src/lib/env.ts` only.
+- [ ] Passwords and other typed secrets are sent only in a `POST` body, never in a URL or log (section 7.14).
+- [ ] No unused env variable; `.env.example` lists each used one with a fake value.
+- [ ] Buttons that call the server show progress; log out and destructive actions ask for confirmation.
 - [ ] Frontend: Server Component by default; single root loading/error exist and nested ones only where justified.
 - [ ] Frontend UI checked at 375 / 768 / 1280 px, keyboard focus visible.
 - [ ] No dead code, unused imports/exports, or commented-out code left.

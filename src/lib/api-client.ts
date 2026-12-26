@@ -1,10 +1,39 @@
-import { API_V1_PATH } from "@/constants";
-import type { ApiResponse } from "@/types";
+import { API_V1_PATH, ERROR_CODES } from "@/constants";
+import { GENERIC_MESSAGES } from "@/messages";
+import type { ApiError, ApiResponse } from "@/types";
+
+/** For failures where the server could not send its own envelope. */
+const localFailure = (code: string, message: string): ApiError => ({
+  ok: false,
+  message,
+  error: { code },
+});
+
+async function send<T>(path: string, init: RequestInit): Promise<ApiResponse<T>> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_V1_PATH}${path}`, init);
+  } catch {
+    return localFailure(ERROR_CODES.network, GENERIC_MESSAGES.networkError);
+  }
+  try {
+    return (await response.json()) as ApiResponse<T>;
+  } catch {
+    // Something in front of the app answered, for example a gateway error page.
+    return localFailure(ERROR_CODES.internal, GENERIC_MESSAGES.internalError);
+  }
+}
 
 /** Fetches a v1 endpoint on this same app and returns the standard envelope. */
-export async function apiGet<T>(path: string): Promise<ApiResponse<T>> {
-  const response = await fetch(`${API_V1_PATH}${path}`, {
-    headers: { accept: "application/json" },
+export function apiGet<T>(path: string): Promise<ApiResponse<T>> {
+  return send<T>(path, { headers: { accept: "application/json" } });
+}
+
+/** Posts JSON to a v1 endpoint and returns the standard envelope. */
+export function apiPost<T>(path: string, body: unknown = {}): Promise<ApiResponse<T>> {
+  return send<T>(path, {
+    method: "POST",
+    headers: { accept: "application/json", "content-type": "application/json" },
+    body: JSON.stringify(body),
   });
-  return (await response.json()) as ApiResponse<T>;
 }

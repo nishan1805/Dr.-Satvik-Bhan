@@ -12,8 +12,11 @@ export function withHandler(handler: Handler): Handler {
       return await handler(request);
     } catch (error) {
       if (error instanceof AppError) {
-        return fail({ code: error.code, message: error.message }, error.status);
+        const { code, message, fields } = error;
+        return fail({ code, message, fields }, error.status);
       }
+      // Only the name and message: request bodies and personal data stay out of logs.
+      console.error(error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error");
       return fail(
         { code: ERROR_CODES.internal, message: GENERIC_MESSAGES.internalError },
         HTTP_STATUS.internal,

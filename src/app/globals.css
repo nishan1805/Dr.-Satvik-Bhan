@@ -26,9 +26,28 @@
   --color-danger-soft: #fbebe9;
   --color-warning-strong: #866e2b;
   --color-warning-soft: #fefaed;
+  --color-brand-soft: #fbede7;
+  --color-info: #1d5ed6;
+  --color-info-soft: #e5eeff;
+  --color-neutral-soft: #f3f4f6;
+  --color-follow: #c2551f;
+  --color-success: #00875a;
+  --color-success-soft: #f0fdf4;
+  --color-inverse: #18181b;
   --radius-card: 0.75rem;
   --shadow-popover: 0 4px 16px 0 #00000014;
   --shadow-modal: 0 12px 32px -4px #00000024;
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+
+  @keyframes breathe {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.1);
+    }
+  }
 }
 
 :root {
@@ -41,6 +60,11 @@ body {
 
 /* Tailwind 4 leaves buttons with the arrow cursor. */
 @layer base {
+  /* Scrolling something into view must not leave it behind the sticky top bar. */
+  html {
+    scroll-padding-top: 5rem;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;

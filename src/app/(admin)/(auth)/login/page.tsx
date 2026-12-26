@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/features/auth/components/login-form";
-import { toSafePath } from "@/lib/safe-path";
+import { toSafePath } from "@/lib/utils";
 import { AUTH_MESSAGES } from "@/messages";
 
 /** Generates metadata for the sign-in page. */

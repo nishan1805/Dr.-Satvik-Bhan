@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { Topbar } from "@/components";
 import { LOGIN_PATH } from "@/constants/paths";
 import { ProfileMenu } from "@/features/auth/components/profile-menu";
+import { AdminShell } from "@/features/navigation/admin-shell";
 import { readOnlyCookies } from "@/lib/session-cookies";
 import { findSessionAdmin } from "@/modules/auth/auth.service";
 
@@ -10,12 +10,5 @@ import { findSessionAdmin } from "@/modules/auth/auth.service";
 export default async function PanelLayout({ children }: Readonly<{ children: ReactNode }>) {
   const admin = await findSessionAdmin(await readOnlyCookies());
   if (!admin) redirect(LOGIN_PATH);
-  return (
-    <>
-      <Topbar>
-        <ProfileMenu admin={admin} />
-      </Topbar>
-      {children}
-    </>
-  );
+  return <AdminShell account={<ProfileMenu admin={admin} />}>{children}</AdminShell>;
 }

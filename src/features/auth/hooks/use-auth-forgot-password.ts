@@ -5,8 +5,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { AUTH_API } from "@/constants/paths";
 import { apiPost } from "@/lib/api-client";
-import { applyFieldErrors } from "@/lib/form-errors";
-import { forgotPasswordSchema, type ForgotPasswordInput } from "@/schemas";
+import { applyFieldErrors } from "@/lib/utils";
+import { forgotPasswordSchema, type ForgotPasswordInput } from "@/constants/schema";
 import { toAlert } from "../to-alert";
 
 /** Forgot-password form state, including the "check your email" step and resend. */

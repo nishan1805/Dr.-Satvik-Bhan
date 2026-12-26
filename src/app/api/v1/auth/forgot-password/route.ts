@@ -3,7 +3,7 @@ import { ok } from "@/lib/response";
 import { withHandler } from "@/lib/with-handler";
 import { AUTH_RESPONSES } from "@/messages";
 import { requestPasswordReset } from "@/modules/auth/auth.service";
-import { forgotPasswordSchema } from "@/schemas";
+import { forgotPasswordSchema } from "@/constants/schema";
 
 /** Public: mails a reset link; answers the same for unknown addresses. */
 export const POST = withHandler(async (request: Request) => {

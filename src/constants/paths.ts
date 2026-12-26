@@ -44,3 +44,26 @@ export const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   // Guarded by its own shared secret, not by an admin session.
   `${API_V1_PATH}${HEALTH_API}`,
 ]);
+
+/** Admin sections. */
+export const LEADS_PATH = "/leads";
+export const COURSES_PATH = "/courses";
+export const BATCHES_PATH = "/batches";
+export const BANNERS_PATH = "/banners";
+export const VIDEOS_PATH = "/youtube-videos";
+export const GALLERY_PATH = "/gallery";
+
+/** Lead endpoints, relative to API_V1_PATH. */
+export const LEADS_API = {
+  lead: (id: string) => `/leads/${id}`,
+  notes: (id: string) => `/leads/${id}/notes`,
+  followUp: (id: string) => `/leads/${id}/follow-up`,
+  bulk: "/leads/bulk",
+  export: "/leads/export",
+} as const;
+
+/** Course options for dropdowns, relative to API_V1_PATH. */
+export const COURSES_API = "/courses";
+
+/** Opens a WhatsApp chat; the number follows without "+". */
+export const WHATSAPP_URL = "https://wa.me/";

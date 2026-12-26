@@ -7,8 +7,8 @@ import { SESSION_EXPIRED_REASON } from "@/constants";
 import { LOGIN_PATH, AUTH_API } from "@/constants/paths";
 import { ERROR_CODES } from "@/constants/enum";
 import { apiPost } from "@/lib/api-client";
-import { applyFieldErrors } from "@/lib/form-errors";
-import { changePasswordSchema, type ChangePasswordInput } from "@/schemas";
+import { applyFieldErrors } from "@/lib/utils";
+import { changePasswordSchema, type ChangePasswordInput } from "@/constants/schema";
 import { toAlert } from "../to-alert";
 
 // A full load, so nothing from the ended session stays in memory.

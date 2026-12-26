@@ -13,6 +13,14 @@ export function createAdminClient(): SupabaseClient<Database> {
   });
 }
 
+/**
+ * The same client without table types, until `pnpm db:types` has run against the migrations.
+ * Repositories validate every row they read instead.
+ */
+export function createUntypedAdminClient(): SupabaseClient {
+  return createAdminClient() as unknown as SupabaseClient;
+}
+
 /** Client with the publishable key; access is governed by Row Level Security. */
 export function createPublicClient(): SupabaseClient<Database> {
   const env = readServerEnv();

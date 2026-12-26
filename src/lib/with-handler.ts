@@ -3,13 +3,13 @@ import { GENERIC_MESSAGES } from "@/messages";
 import { AppError } from "./errors";
 import { fail } from "./response";
 
-type Handler = (request: Request) => Promise<Response> | Response;
+type Handler<Context> = (request: Request, context: Context) => Promise<Response> | Response;
 
 /** Wraps a route so every thrown error becomes the same response shape. */
-export function withHandler(handler: Handler): Handler {
-  return async (request) => {
+export function withHandler<Context = unknown>(handler: Handler<Context>): Handler<Context> {
+  return async (request, context) => {
     try {
-      return await handler(request);
+      return await handler(request, context);
     } catch (error) {
       if (error instanceof AppError) {
         const { code, message, fields } = error;

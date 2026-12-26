@@ -4,7 +4,12 @@ import { AppError } from "@/lib/errors";
 import { clearRateLimit, consumeRateLimit } from "@/lib/rate-limit";
 import type { SessionCookies } from "@/lib/session-cookies";
 import { AUTH_MESSAGES, AUTH_RESPONSES, GENERIC_MESSAGES, VALIDATION_MESSAGES } from "@/messages";
-import type { ChangePasswordInput, LoginInput, ResetPasswordInput, SessionAdmin } from "@/schemas";
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  ResetPasswordInput,
+  SessionAdmin,
+} from "@/constants/schema";
 import * as repository from "./auth.repository";
 
 const rateLimitedError = () =>
@@ -130,4 +135,11 @@ export async function changePassword(
     repository.clearSessionCookies(cookies);
   }
   clearRateLimit(limitKey);
+}
+
+/** Maps each given staff id to a name; ids that no longer exist are left out. */
+export async function findAdminNames(ids: string[]): Promise<Map<string, string>> {
+  if (!ids.length) return new Map();
+  const rows = await repository.findAdminNames(ids);
+  return new Map(rows.map((row) => [row.id, row.full_name]));
 }

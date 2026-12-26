@@ -1,9 +1,9 @@
-import { ADMIN_MESSAGES } from "@/messages";
+import type { Metadata } from "next";
+import { ComingSoon } from "@/features/navigation/coming-soon";
+import { NAV_MESSAGES } from "@/messages";
+
+export const metadata: Metadata = { title: NAV_MESSAGES.dashboard };
 
 export default function DashboardPage() {
-  return (
-    <main className="mx-auto max-w-5xl p-6">
-      <h1 className="text-2xl font-semibold">{ADMIN_MESSAGES.dashboardTitle}</h1>
-    </main>
-  );
+  return <ComingSoon title={NAV_MESSAGES.dashboard} />;
 }

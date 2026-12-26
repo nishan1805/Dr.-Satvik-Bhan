@@ -5,9 +5,9 @@ import {
 } from "@supabase/supabase-js";
 import { SESSION_COOKIE_NAME } from "@/constants";
 import { HTTP_STATUS } from "@/constants/enum";
-import { adminProfileRowSchema, type AdminProfileRow } from "@/schemas";
+import { adminProfileRowSchema, type AdminProfileRow } from "@/constants/schema";
 import type { SessionCookies } from "@/lib/session-cookies";
-import { createAdminClient, createPublicClient, createSessionClient } from "@/lib/supabase";
+import { createPublicClient, createUntypedAdminClient, createSessionClient } from "@/lib/supabase";
 
 /** Identity returned by Supabase Auth. */
 export type AuthUser = { id: string; email: string };
@@ -66,9 +66,7 @@ export async function findSessionUser(cookies: SessionCookies): Promise<AuthUser
 
 /** The admin profile of a user, or null when they are not staff. */
 export async function findAdminProfile(userId: string): Promise<AdminProfileRow | null> {
-  // Untyped until `pnpm db:types` has run against the migration; the row is validated instead.
-  const client = createAdminClient() as unknown as SupabaseClient;
-  const { data, error } = await client
+  const { data, error } = await createUntypedAdminClient()
     .from("admin_profiles")
     .select("full_name, role, is_active")
     .eq("id", userId)
@@ -125,4 +123,14 @@ export async function signOutEverywhere(session: AuthSession): Promise<string | 
 export function clearSessionCookies(cookies: SessionCookies): void {
   const stale = cookies.getAll().filter(({ name }) => name.startsWith(SESSION_COOKIE_NAME));
   cookies.setAll(stale.map(({ name }) => ({ name, value: "", options: { maxAge: 0, path: "/" } })));
+}
+
+/** Names of staff members, for showing who wrote something. */
+export async function findAdminNames(ids: string[]): Promise<{ id: string; full_name: string }[]> {
+  const { data, error } = await createUntypedAdminClient()
+    .from("admin_profiles")
+    .select("id, full_name")
+    .in("id", ids);
+  if (error) throw new Error(`admin_profiles read failed: ${error.code}`);
+  return data;
 }

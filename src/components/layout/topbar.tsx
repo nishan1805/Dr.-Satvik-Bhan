@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
 /** Top bar of the admin panel; its controls are passed in. */
-export function Topbar({ children }: { children: ReactNode }) {
+export function Topbar({ leading, children }: { leading?: ReactNode; children: ReactNode }) {
   return (
-    <header className="flex h-16 items-center justify-end gap-4 border-b border-line-soft bg-white px-4 sm:px-8">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line-soft bg-white px-4 sm:px-8">
+      <div>{leading}</div>
       {children}
     </header>
   );

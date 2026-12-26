@@ -6,6 +6,7 @@ const BASE =
 const VARIANTS = {
   primary: "bg-brand-500 text-white disabled:bg-line disabled:text-muted",
   secondary: "border border-line-soft bg-white text-text disabled:text-subtle",
+  danger: "bg-danger text-white disabled:bg-line disabled:text-muted",
 } as const;
 
 const SIZES = {

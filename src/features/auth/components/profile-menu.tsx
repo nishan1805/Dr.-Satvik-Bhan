@@ -3,23 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { DropdownMenu } from "@/components";
+import { DropdownMenu, MENU_ITEM_CLASS } from "@/components";
 import { ADMIN_ROLE_LABELS } from "@/constants/enum";
-import { WHITESPACE_RUN } from "@/constants/regex";
+import { initials } from "@/lib/utils";
 import { AUTH_MESSAGES } from "@/messages";
-import type { SessionAdmin } from "@/schemas";
+import type { SessionAdmin } from "@/constants/schema";
 import { ChangePasswordDialog } from "./change-password-dialog";
 import { LogoutDialog } from "./logout-dialog";
-
-const ITEM =
-  "flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 text-left text-[13px] outline-none hover:bg-hover focus-visible:bg-hover sm:min-h-9";
-
-const initials = (name: string) =>
-  name
-    .split(WHITESPACE_RUN)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
 
 function Identity({ admin }: { admin: SessionAdmin }) {
   return (
@@ -64,7 +54,7 @@ export function ProfileMenu({ admin }: { admin: SessionAdmin }) {
             <button
               type="button"
               role="menuitem"
-              className={ITEM}
+              className={MENU_ITEM_CLASS}
               onClick={() => {
                 close();
                 setIsChanging(true);
@@ -73,7 +63,13 @@ export function ProfileMenu({ admin }: { admin: SessionAdmin }) {
               <Image src="/assets/icons/menu-lock.svg" alt="" width={15} height={15} />
               {AUTH_MESSAGES.changeTitle}
             </button>
-            <Link href="/" target="_blank" role="menuitem" className={ITEM} onClick={close}>
+            <Link
+              href="/"
+              target="_blank"
+              role="menuitem"
+              className={MENU_ITEM_CLASS}
+              onClick={close}
+            >
               <Image src="/assets/icons/external-link.svg" alt="" width={15} height={15} />
               {AUTH_MESSAGES.viewWebsite}
               <Image src="/assets/icons/arrow-up-right.svg" alt="" width={13} height={13} />
@@ -82,7 +78,7 @@ export function ProfileMenu({ admin }: { admin: SessionAdmin }) {
             <button
               type="button"
               role="menuitem"
-              className={`${ITEM} text-danger`}
+              className={`${MENU_ITEM_CLASS} text-danger`}
               onClick={() => {
                 close();
                 setIsLoggingOut(true);

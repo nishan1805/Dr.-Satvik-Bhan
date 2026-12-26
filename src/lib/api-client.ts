@@ -1,7 +1,7 @@
 import { API_V1_PATH } from "@/constants/paths";
 import { ERROR_CODES } from "@/constants/enum";
 import { GENERIC_MESSAGES } from "@/messages";
-import type { ApiError, ApiResponse } from "@/types";
+import type { ApiError, ApiListSuccess, ApiResponse } from "@/types";
 
 /** For failures where the server could not send its own envelope. */
 const localFailure = (code: string, message: string): ApiError => ({
@@ -30,11 +30,34 @@ export function apiGet<T>(path: string): Promise<ApiResponse<T>> {
   return send<T>(path, { headers: { accept: "application/json" } });
 }
 
-/** Posts JSON to a v1 endpoint and returns the standard envelope. */
-export function apiPost<T>(path: string, body: unknown = {}): Promise<ApiResponse<T>> {
-  return send<T>(path, {
-    method: "POST",
+/** Fetches one page of a list, with its `meta`. */
+export async function apiGetList<T>(path: string): Promise<ApiListSuccess<T> | ApiError> {
+  return (await apiGet<T[]>(path)) as ApiListSuccess<T> | ApiError;
+}
+
+const sendJson = <T>(method: string, path: string, body: unknown) =>
+  send<T>(path, {
+    method,
     headers: { accept: "application/json", "content-type": "application/json" },
     body: JSON.stringify(body),
   });
+
+/** Posts JSON to a v1 endpoint and returns the standard envelope. */
+export function apiPost<T>(path: string, body: unknown = {}): Promise<ApiResponse<T>> {
+  return sendJson<T>("POST", path, body);
+}
+
+/** Changes part of a resource. */
+export function apiPatch<T>(path: string, body: unknown): Promise<ApiResponse<T>> {
+  return sendJson<T>("PATCH", path, body);
+}
+
+/** Replaces a resource. */
+export function apiPut<T>(path: string, body: unknown): Promise<ApiResponse<T>> {
+  return sendJson<T>("PUT", path, body);
+}
+
+/** Deletes what the body names. */
+export function apiDelete<T>(path: string, body: unknown): Promise<ApiResponse<T>> {
+  return sendJson<T>("DELETE", path, body);
 }

@@ -30,7 +30,6 @@ erDiagram
     saved_faqs o|..o{ course_faqs : "copied into"
     courses o|..o{ batches : "scheduled as"
     courses o|..o{ leads : "interests"
-    batches o|..o{ leads : "enquired on"
     leads o|..o{ notifications : "raises"
     batches o|..o{ notifications : "raises"
     admin_profiles o|..o{ courses : "created by"
@@ -181,12 +180,9 @@ erDiagram
         text phone
         text email "nullable"
         uuid course_id FK "nullable"
-        uuid batch_id FK "nullable"
         text course_interest_label "nullable"
         smallint target_year "nullable"
         text message "nullable"
-        lead_source source
-        text source_page
         lead_status status
         jsonb notes
         timestamptz follow_up_at "nullable"
@@ -310,7 +306,6 @@ One row per file in Supabase Storage.
 | `course_faqs.saved_faq_id`       | `saved_faqs`     | SET NULL  |
 | `batches.course_id`              | `courses`        | SET NULL  |
 | `leads.course_id`                | `courses`        | SET NULL  |
-| `leads.batch_id`                 | `batches`        | SET NULL  |
 | `notifications.lead_id`          | `leads`          | CASCADE   |
 | `notifications.batch_id`         | `batches`        | CASCADE   |
 | `courses.created_by`             | `admin_profiles` | SET NULL  |

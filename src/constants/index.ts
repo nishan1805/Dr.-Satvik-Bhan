@@ -5,7 +5,10 @@ export const FIRST_PAGE_NUMBER = 1;
 export const MIN_PAGE_SIZE = 1;
 
 /** Page size used when a client does not request one. */
-export const DEFAULT_PAGE_SIZE = 20;
+export const DEFAULT_PAGE_SIZE = 10;
+
+/** Page sizes a list screen offers. */
+export const PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
 
 /** Largest page size a client may request. */
 export const MAX_PAGE_SIZE = 100;
@@ -34,3 +37,40 @@ export const RATE_LIMITS = {
 
 /** Status value reported by a healthy service. */
 export const HEALTHY_STATUS = "ok" as const;
+
+/** Options a dropdown filled from the API shows at once (code-rules 9.3). */
+export const DROPDOWN_PAGE_SIZE = 10;
+
+/** Pause after typing before a search is sent. */
+export const SEARCH_DEBOUNCE_MS = 300;
+
+/** Longest search text accepted. */
+export const SEARCH_MAX_LENGTH = 100;
+
+/** Most rows one bulk action may touch: the largest page a list can show. */
+export const BULK_MAX_IDS = 50;
+
+/** Field limits of a lead; they match the checks in the database. */
+export const LEAD_LIMITS = {
+  name: { min: 2, max: 120 },
+  email: { max: 254 },
+  targetYear: { min: 2000, max: 2100 },
+  note: { max: 1000 },
+  followUpNote: { max: 500 },
+} as const;
+
+/** Notes shown before "View all". */
+export const NOTES_PREVIEW_COUNT = 3;
+
+/** The institute works in Indian time. */
+export const TIME_ZONE = "Asia/Kolkata";
+export const TIME_ZONE_OFFSET = "+05:30";
+
+/** Country code of every lead's mobile number. */
+export const DIAL_CODE = "+91";
+
+/** How long a toast stays on screen. */
+export const TOAST_DURATION_MS = 4000;
+
+/** TanStack Query keys. */
+export const QUERY_KEYS = { lead: "lead", courseOptions: "course-options" } as const;

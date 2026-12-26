@@ -1,3 +1,8 @@
+import { DIAL_CODE } from "./index";
+import { WHATSAPP_URL } from "./paths";
+
+// Every regular expression, and the small text helpers built on them.
+
 /**
  * Characters a new password must contain. Matches Supabase's
  * "lower_upper_letters_digits_symbols" requirement, so both accept the same passwords.
@@ -11,3 +16,50 @@ export const PASSWORD_RULES = {
 
 /** Splits a name into words. */
 export const WHITESPACE_RUN = /\s+/;
+
+/** A lead's mobile number as it is stored. */
+export const STORED_PHONE = /^\+91[0-9]{10}$/;
+
+/** Spaces and dashes people type inside phone numbers. */
+export const PHONE_SEPARATORS = /[\s-]+/g;
+
+/** Text that is only a phone number, possibly partial. */
+export const PHONE_LIKE = /^\+?[0-9\s-]+$/;
+
+/** Characters with a special meaning in a LIKE pattern. */
+const LIKE_SPECIAL = /[\\%_]/g;
+
+/** PostgREST reads "*" as a wildcard and offers no escape for it. */
+const LIKE_UNSUPPORTED = /\*/g;
+
+/** A spreadsheet treats a cell starting like this as a formula. */
+export const CSV_FORMULA_START = /^[=+\-@\t\r]/;
+
+/** Characters that force a CSV cell to be quoted. */
+export const CSV_NEEDS_QUOTES = /[",\r\n]/;
+
+export const DOUBLE_QUOTES = /"/g;
+
+/** Any space, including the narrow ones date formatting emits. */
+export const ANY_SPACE = /\s/g;
+
+/** Characters to escape inside a quoted value of a database filter. */
+export const FILTER_QUOTED_SPECIAL = /[\\"]/g;
+
+/** A "contains" pattern that treats what was typed literally; null when nothing was typed. */
+export function toLikePattern(text: string): string | null {
+  const literal = text.replace(LIKE_UNSUPPORTED, "").replace(LIKE_SPECIAL, "\\$&").toLowerCase();
+  return literal ? `%${literal}%` : null;
+}
+
+/** "+919958120734" as "+91 99581 20734". */
+export function formatPhone(phone: string): string {
+  const digits = phone.slice(DIAL_CODE.length);
+  return `${DIAL_CODE} ${digits.slice(0, 5)} ${digits.slice(5)}`;
+}
+
+/** The ten digits people type, without the country code. */
+export const localDigits = (phone: string) => phone.slice(DIAL_CODE.length);
+
+/** Link that opens a WhatsApp chat with a stored number. */
+export const whatsappHref = (phone: string) => `${WHATSAPP_URL}${phone.slice(1)}`;

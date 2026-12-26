@@ -3,7 +3,7 @@ import { SESSION_COOKIE_NAME, SESSION_EXPIRED_REASON } from "@/constants";
 import { LOGIN_PATH, PUBLIC_ROUTES, API_PREFIX } from "@/constants/paths";
 import { ERROR_CODES, HTTP_STATUS } from "@/constants/enum";
 import { fail } from "@/lib/response";
-import { toSafePath } from "@/lib/safe-path";
+import { toSafePath } from "@/lib/utils";
 import type { SessionCookies } from "@/lib/session-cookies";
 import { GENERIC_MESSAGES } from "@/messages";
 import { findSessionAdmin } from "@/modules/auth/auth.service";

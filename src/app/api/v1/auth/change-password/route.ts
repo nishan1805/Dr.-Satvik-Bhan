@@ -4,7 +4,7 @@ import { routeCookies } from "@/lib/session-cookies";
 import { withHandler } from "@/lib/with-handler";
 import { AUTH_RESPONSES } from "@/messages";
 import { changePassword, requireAdmin } from "@/modules/auth/auth.service";
-import { changePasswordSchema } from "@/schemas";
+import { changePasswordSchema } from "@/constants/schema";
 
 /** Changes the signed-in admin's password. */
 export const POST = withHandler(async (request: Request) => {

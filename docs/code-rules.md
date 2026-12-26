@@ -48,7 +48,7 @@ project-root/
 │  ├─ modules/<module>/
 │  │  ├─ <module>.service.ts        Business rules.
 │  │  └─ <module>.repository.ts     The ONLY place that talks to Supabase for this module.
-│  ├─ lib/                          supabase, env, errors, response helpers, with-handler, api-client.
+│  ├─ lib/                          supabase, env, errors, response helpers, with-handler, api-client, utils.
 │  ├─ schemas/index.ts              All Zod schemas + inferred types (API, forms, pagination).
 │  ├─ types/index.ts                API response envelope types (ApiSuccess, ApiError…).
 │  ├─ components/                   Shared React components: overlay/, form/, data/, layout/ (section 9.3).
@@ -56,7 +56,7 @@ project-root/
 │  ├─ messages/index.ts             All user-facing copy, grouped by domain (generic, site, admin…).
 │  └─ features/<feature>/
 │     ├─ components/                Feature-only components.
-│     ├─ hooks/                     use-<feature>-*.ts (client state, queries, mutations).
+│     ├─ hooks/                     use-<feature>.ts (client state, queries, mutations).
 │     └─ actions.ts                 Server Actions for this feature (if used). Thin, like a route.
 │
 ├─ supabase/
@@ -117,6 +117,19 @@ Server reads: page.tsx (Server Component) → service
 | Nesting depth      | 3 levels. Use early returns (guard clauses).         |
 | `route.ts` handler | ~25 lines. If longer, logic belongs in a service.    |
 
+The checklist in section 12 is stricter (file 300, function 40, component 150); follow it.
+
+### 3.1 Keep it simple and flat
+
+1. **Fill a file before starting another.** Related code stays together until the file reaches the size limit; then split by responsibility. Do not create a file for one small helper, type or component.
+2. A separate file is also right when another module or feature reuses the code, when Next.js needs it (`page`, `layout`, `route`, `loading`), or when server code and client code must not mix.
+3. A module's backend is two files: `<module>.service.ts` and `<module>.repository.ts`. Filters, row mapping and export rows live in the service.
+4. A feature's hooks live together in `hooks/use-<feature>.ts`; its components are grouped by screen area (table, drawer, dialogs), not one file each.
+5. Small pure helpers used across modules live in `src/lib/utils.ts` (for example `toCsv`). Search there before writing one.
+6. **No needless nesting.** Declare functions at the top level of the file. A function inside another is only for event handlers and callbacks that need the surrounding values.
+7. **Write the plainest code that works.** Clear names and a few obvious steps beat a clever one-liner or a new layer.
+8. **Watch time complexity.** No loop inside a loop over data that grows; use a `Map` or `Set` for lookups. Let the database filter, sort, count and paginate. Run independent requests together (`Promise.all`).
+
 ## 4. Layers (each calls only the one below)
 
 **Backend:** `route.ts` → `service` → `repository` → `src/lib/supabase`. Helpers in `lib` are pure.
@@ -146,7 +159,7 @@ Server reads: page.tsx (Server Component) → service
 2. **Constants** (numbers, statuses, roles, limits, file types, route paths, query keys) live in `src/constants`, grouped by domain. No magic numbers or strings inline.
    - `paths.ts`: every URL path (API endpoints, page routes and the public route list).
    - `enum.ts`: fixed sets of values (roles, error codes, HTTP statuses) as `as const` objects, not TS `enum`.
-   - `regex.ts`: every regular expression.
+   - `regex.ts`: every regular expression, and the small text helpers built on them (phone format, search pattern).
    - `index.ts`: everything else (limits, cookie and header names).
 3. **User-facing messages** live in `src/messages/index.ts`, grouped by domain. No sentence typed inline in logic or JSX (short static labels in JSX may stay inline until i18n is added). Split a shared file into separate `*.constants.ts` / `*.messages.ts` only when it approaches the 300-line limit (section 3).
 4. Prefer a lookup table over a long `if / else` or `switch`:
@@ -202,14 +215,17 @@ Server reads: page.tsx (Server Component) → service
 
 1. TypeScript `strict`. No `any`; use `unknown` and narrow it. No `@ts-ignore` without a comment saying why.
 2. **Render on the server as much as possible.** Server Components by default. A page reads its data in a Server Component by calling the service directly, not its own API. Add `"use client"` only to the smallest component that needs state, effects, event handlers or browser APIs. Do not put `"use client"` on a page or layout.
-3. Components are small (~150 lines). A component renders; a hook decides. Logic lives in `use-*.ts`, not in JSX.
+3. Components are small (~150 lines). Logic lives in `use-*.ts`, not in JSX.
+   - Simple UI state used by one component (what is open, what is ticked) stays in that component. Do not create a hook only to move `useState` out of it.
+   - Create a hook when the logic is reused, when it has a query of its own or real rules, or when the component would pass 150 lines.
+   - A one-line call through an existing mutation hook (`run(() => apiPatch(…))`) may stay in the component.
 4. **All server calls from the browser go through `src/lib/api-client`.** A component never calls `fetch` directly. Client-side data uses one query library (TanStack Query) with query keys from constants.
 5. Reuse the shared components in `src/components`. Do not restyle the same thing twice; add a variant instead.
 6. Forms: React Hook Form + the Zod schema from `src/schemas`. Show field errors next to the field and the server error message above the form.
 7. **One root `loading.tsx` and one root `error.tsx` in `src/app` cover every route**, plus an empty-state component for lists. Never leave a blank screen. Add a nested `loading.tsx` / `error.tsx` only when a view needs a distinct skeleton or error UI.
 8. **Responsive, mobile-first.** It MUST work at 375 px, 768 px and 1280 px with no horizontal page scroll.
    - Touch targets at least 44 px high on phones; form fields 16 px text (stops iOS zoom).
-   - Tables become cards or scroll with a visible hint on small screens.
+   - Tables keep their columns on small screens and scroll sideways, with a visible hint. Do not turn rows into cards.
    - Use `dvh`, safe-area padding and container queries where they fit.
    - Respect `prefers-reduced-motion`.
 9. **Accessible by default:** real `button` / `a` / `label` elements, visible focus, text contrast, `alt` text, keyboard-usable dialogs and menus.
@@ -232,19 +248,20 @@ Server reads: page.tsx (Server Component) → service
 
 1. Every admin page lives under `(admin)`, inherits `robots: { index: false, follow: false }` from its layout, and is guarded by `src/proxy.ts`.
 2. Role/permission checks use the shared role constants in `src/constants/enum.ts`. The sidebar hides what a role cannot open **and** the API still rejects it (section 7.7).
-3. List pages use one shared data-table pattern: server-side pagination, sorting, search, filters kept in the URL query string. Default 10 rows; the options are 10, 25 and 50.
+3. List pages use one shared data-table pattern: server-side pagination, sorting, search, filters kept in the URL query string. Default 10 rows; the options are 10, 25 and 50. The first column after the checkbox is `S.No.`, which continues across pages.
 4. Destructive actions (delete, bulk update) ask for confirmation and say exactly what will be affected.
 5. After a successful mutation, show a toast and refresh only the affected data (invalidate that query key).
 
 ### 9.3 Shared components: build once, reuse
 
-| Folder               | Components                                                                                                                                                                    |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `components/overlay` | modal, confirm-dialog, drawer, dropdown-menu, popover, toast                                                                                                                  |
-| `components/form`    | form-field, text-input, password-input, textarea (with counter), select, multi-select, date-picker, time-picker, day-picker, toggle, checkbox, segmented-control, file-upload |
-| `components/data`    | data-table, pagination, status-tabs, search-input, filter-select, bulk-action-bar, status-badge, empty-state, sortable-grid                                                   |
-| `components/layout`  | sidebar, topbar, breadcrumb, page-header, stat-card, stepper                                                                                                                  |
-| `components`         | button (exists)                                                                                                                                                               |
+| Folder                | Components                                                                                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components/overlay`  | modal, confirm-dialog, drawer, dropdown-menu, popover, toast                                                                                                                                                              |
+| `components/form`     | form-field, text-input, password-input, textarea (with counter), select, search-select, option-list, picker-trigger, multi-select, date-picker, time-picker, day-picker, toggle, checkbox, segmented-control, file-upload |
+| `components/data`     | data-table, pagination, status-tabs, search-input, table-skeleton, bulk-action-bar, status-badge, empty-state, sortable-grid                                                                                              |
+| `components/layout`   | sidebar, topbar, breadcrumb, page-header, stat-card, stepper                                                                                                                                                              |
+| `components/feedback` | alert, skeleton                                                                                                                                                                                                           |
+| `components`          | button (exists)                                                                                                                                                                                                           |
 
 1. Features MUST use these. They MUST NOT build their own popup, dropdown, picker or table.
 2. Search this list and the folder before creating a component. Add a variant instead of copying one.
@@ -254,6 +271,17 @@ Server reads: page.tsx (Server Component) → service
 6. Pickers exchange plain strings: date `YYYY-MM-DD`, time `HH:mm`. Display format and `Asia/Kolkata` conversion live in one helper, `src/lib/date.ts`.
 7. A third-party UI library is imported only inside `src/components`, so it can be replaced in one place.
 8. Build the components a module needs before building that module's screens.
+9. **A dropdown whose options come from the API uses `SearchSelect`** and never loads the whole list:
+   - it shows the first 10 options (`DROPDOWN_PAGE_SIZE`), requested only when it is opened;
+   - it has a search box; searching runs on the server (debounced by `SEARCH_DEBOUNCE_MS`) and returns at most 10 matches, never a filter over an already loaded list;
+   - the API validates the query with `optionsQuerySchema` (which rejects a larger `pageSize`), orders the rows and returns `meta.total`, so the list can say there is more;
+   - the chosen option stays shown even when it is not among the 10;
+   - a searched column that can grow large has an index that suits the search (for "contains" text search, a trigram index).
+
+   Short fixed lists (statuses, channels, date ranges, page sizes) use `Select` (`variant="filter"` above a list).
+
+10. **No native `<select>`, `type="date"` or `type="time"`.** Use `Select`, `SearchSelect`, `DatePicker` and `TimePicker`. Every dropdown opens through `usePopover`, so a modal or drawer cannot cut it off.
+11. **Loading is shown with `Skeleton`,** shaped like what is coming (list rows, drawer fields, dropdown options), never a bare "Loading…".
 
 ### 9.4 Route protection: deny by default
 
@@ -291,11 +319,14 @@ Server reads: page.tsx (Server Component) → service
 - [ ] New/changed files are in the correct folder and layer; no client component imports `src/lib/supabase`; no cross-route-group import (section 2.3).
 - [ ] Every new/changed file ≤ 300 lines, every function ≤ 40 lines, every component ≤ ~150 lines.
 - [ ] No duplicated logic; existing helpers/components were searched for first.
+- [ ] No file split before the size limit needs it; no needless nested functions; no nested loop over growing data (section 3.1).
 - [ ] No magic numbers/strings; constants and messages are grouped in the single shared files, not duplicated per module.
 - [ ] Schema-derived types come from `src/schemas`, envelope types from `src/types`; no `any`; Zod validation at every boundary.
 - [ ] Permission check present in every route handler / Server Action; admin routes guarded by `src/proxy.ts`.
 - [ ] Every new route is protected or on the public list, and was tried signed out (section 9.4).
 - [ ] Popups, dropdowns, pickers and tables come from `src/components`; no one-off copies (section 9.3).
+- [ ] Dropdowns filled from the API load 10 options first and search on the server (section 9.3, rule 9).
+- [ ] Dropdowns, date and time inputs are the shared pickers, and lists and drawers show skeletons while loading (section 9.3, rules 10 and 11).
 - [ ] No raw SQL, no query in a loop, lists have `.order()` and pagination (backend).
 - [ ] No secret or personal data in code/logs; env read through `src/lib/env.ts` only.
 - [ ] Passwords and other typed secrets are sent only in a `POST` body, never in a URL or log (section 7.14).

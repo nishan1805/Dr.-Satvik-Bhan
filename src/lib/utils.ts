@@ -1,0 +1,54 @@
+// Small helpers shared by every module. Pure, so the server and the browser can both use them.
+import type { FieldValues, Path as FieldPath, UseFormSetError } from "react-hook-form";
+import { API_PREFIX, DASHBOARD_PATH } from "@/constants/paths";
+import {
+  CSV_FORMULA_START,
+  CSV_NEEDS_QUOTES,
+  DOUBLE_QUOTES,
+  STORED_PHONE,
+  WHITESPACE_RUN,
+} from "@/constants/regex";
+import type { ApiFieldErrors } from "@/types";
+
+/** Excel needs this mark to read a CSV file as UTF-8. */
+const BYTE_ORDER_MARK = "\uFEFF";
+const BASE_URL = "http://internal.invalid";
+
+function toCsvCell(value: string): string {
+  // Blocks formula injection. A stored phone starts with "+" but cannot be a formula.
+  const isFormula = CSV_FORMULA_START.test(value) && !STORED_PHONE.test(value);
+  const safe = isFormula ? `'${value}` : value;
+  return CSV_NEEDS_QUOTES.test(safe) ? `"${safe.replace(DOUBLE_QUOTES, '""')}"` : safe;
+}
+
+/** A CSV file that Excel opens correctly, for any module's export. */
+export function toCsv(headings: readonly string[], rows: string[][]): string {
+  const lines = [headings, ...rows].map((cells) => cells.map(toCsvCell).join(","));
+  return BYTE_ORDER_MARK + lines.join("\r\n");
+}
+
+/** Up to two capital letters for a person's avatar. */
+export const initials = (name: string) =>
+  name
+    .split(WHITESPACE_RUN)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+
+/** Keeps a `next` parameter on this site, so sign-in cannot redirect elsewhere. */
+export function toSafePath(next: unknown): string {
+  if (typeof next !== "string" || !next.startsWith("/")) return DASHBOARD_PATH;
+  const url = new URL(next, BASE_URL);
+  // "/..//evil.com" resolves to the path "//evil.com", which a browser reads as another host.
+  const leavesSite = url.origin !== BASE_URL || url.pathname.startsWith("//");
+  if (leavesSite || url.pathname.startsWith(API_PREFIX)) return DASHBOARD_PATH;
+  return `${url.pathname}${url.search}`;
+}
+
+/** Puts the API's field messages under the matching form fields. */
+export function applyFieldErrors<T extends FieldValues>(
+  setError: UseFormSetError<T>,
+  fields: ApiFieldErrors = {},
+): void {
+  Object.entries(fields).forEach(([name, message]) => setError(name as FieldPath<T>, { message }));
+}

@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { UI_MESSAGES } from "@/messages";
+import { useModalDialog } from "./use-modal-dialog";
 
 /** Action row at the bottom of a modal. */
 export function ModalFooter({ children }: { children: ReactNode }) {
@@ -28,16 +29,8 @@ export function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useModalDialog();
   const titleId = useId();
-  // A layout effect closes the dialog while it is still in the page, so focus returns.
-  useLayoutEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    // Start on the first field instead of the close button.
-    dialog?.querySelector<HTMLElement>("input, select, textarea")?.focus();
-    return () => dialog?.close();
-  }, []);
   return (
     <dialog
       ref={ref}

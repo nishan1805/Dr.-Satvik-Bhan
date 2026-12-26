@@ -7,9 +7,9 @@ import { SESSION_EXPIRED_REASON } from "@/constants";
 import { AUTH_API } from "@/constants/paths";
 import { ERROR_CODES } from "@/constants/enum";
 import { apiPost } from "@/lib/api-client";
-import { applyFieldErrors } from "@/lib/form-errors";
+import { applyFieldErrors } from "@/lib/utils";
 import { SESSION_EXPIRED_ALERT } from "@/messages";
-import { loginSchema, type LoginInput, type SessionAdmin } from "@/schemas";
+import { loginSchema, type LoginInput, type SessionAdmin } from "@/constants/schema";
 import { toAlert } from "../to-alert";
 
 const EXPIRED_ALERT = { tone: "warning", ...SESSION_EXPIRED_ALERT } as const;

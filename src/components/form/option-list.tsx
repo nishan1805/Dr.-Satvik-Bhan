@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useState, type HTMLAttributes, type KeyboardEvent } from "react";
+import { Icon } from "../icon";
+
+/** One choice of a dropdown. */
+export type SelectOption = { value: string; label: string; meta?: string };
+
+/**
+ * Arrow keys move and Enter picks. A search box keeps Home, End and Space for typing.
+ */
+export function useListNavigation(
+  count: number,
+  onPick: (index: number) => void,
+  { start = 0, isSearch = false } = {},
+) {
+  const [active, setActive] = useState(Math.max(start, 0));
+  const index = Math.min(active, Math.max(count - 1, 0));
+  const onKeyDown = (event: KeyboardEvent) => {
+    const moves: Record<string, number> = { ArrowDown: index + 1, ArrowUp: index - 1 };
+    if (!isSearch) Object.assign(moves, { Home: 0, End: count - 1 });
+    if (event.key in moves) setActive((moves[event.key] + count) % (count || 1));
+    else if (event.key === "Enter" || (!isSearch && event.key === " ")) {
+      if (count) onPick(index);
+    } else return;
+    event.preventDefault();
+  };
+  return { active: index, setActive, onKeyDown };
+}
+
+/** The options of a dropdown, with the chosen one highlighted. */
+export function OptionList({
+  id,
+  options,
+  selected,
+  active,
+  onActive,
+  onPick,
+  ...list
+}: Omit<HTMLAttributes<HTMLUListElement>, "id"> & {
+  id: string;
+  options: SelectOption[];
+  selected: string;
+  active: number;
+  onActive: (index: number) => void;
+  onPick: (index: number) => void;
+}) {
+  useEffect(() => {
+    document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [id, active]);
+  return (
+    <ul id={id} role="listbox" className="max-h-64 overflow-y-auto outline-none" {...list}>
+      {options.map((option, index) => (
+        <li
+          key={option.value}
+          id={`${id}-${index}`}
+          role="option"
+          aria-selected={option.value === selected}
+          onClick={() => onPick(index)}
+          onPointerMove={() => onActive(index)}
+          className={`flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-lg px-2.5 text-[13px] sm:min-h-9 ${option.value === selected ? "bg-brand-50 font-semibold text-brand-500" : index === active ? "bg-hover text-text" : "text-text"}`}
+        >
+          <span className="truncate">{option.label}</span>
+          {option.value === selected ? (
+            <Icon name="check" className="size-3.5" />
+          ) : (
+            option.meta && <span className="text-[11px] text-subtle">{option.meta}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}

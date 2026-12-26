@@ -11,6 +11,7 @@ export const GENERIC_MESSAGES = {
 
 /** Public copy used in metadata and on the home page. */
 export const SITE_MESSAGES = {
+  loading: "Loading…",
   name: "UPSC Coaching Center",
   description: "Guidance, classes and resources for UPSC aspirants.",
   homeTitle: "Start your UPSC preparation",
@@ -27,7 +28,6 @@ export const BRAND_MESSAGES = {
 export const ADMIN_MESSAGES = {
   name: "Dr. Satvik Bhan Admin",
   description: "Administration panel.",
-  dashboardTitle: "Dashboard",
 } as const;
 
 /** User-facing sentences for the health module. */
@@ -41,6 +41,22 @@ export const UI_MESSAGES = {
   showPassword: "Show password",
   hidePassword: "Hide password",
   close: "Close",
+  showEntries: "Show entries",
+  showing: (from: number, to: number, total: number, noun: string) =>
+    `Showing ${from}–${to} of ${total} ${noun}`,
+  previousPage: "Previous page",
+  nextPage: "Next page",
+  noMatches: "No matches.",
+  noOptions: "Nothing added yet.",
+  searching: "Searching…",
+  scrollHint: "Scroll sideways to see more columns.",
+  selectDate: "Select date",
+  clearDate: "Clear date",
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+  moreOptions: (shown: number, total: number) =>
+    `Showing ${shown} of ${total}. Search to find more.`,
 } as const;
 
 /** Copy for sign-in, password reset, change password and the profile menu. */
@@ -137,4 +153,32 @@ export const VALIDATION_MESSAGES = {
   passwordWeak: "This password is too weak. Choose a stronger one.",
   wrongPassword: "Current password is incorrect.",
   invalidRequest: "The request is not valid.",
+  name: "Enter a name of 2 to 120 characters.",
+  phone: "Enter a 10-digit mobile number.",
+  targetYear: "Enter a year between 2000 and 2100.",
+  noteRequired: "Write a note first.",
+  noteLong: "This note is too long.",
+  dateRequired: "Choose a date.",
+  timeRequired: "Choose a time.",
+  followUpPast: "Choose a date and time in the future.",
 } as const;
+
+/** Copy of the admin sidebar. */
+export const NAV_MESSAGES = {
+  label: "Admin sections",
+  main: "Main",
+  content: "Website content",
+  dashboard: "Dashboard",
+  leads: "Leads",
+  courses: "Courses",
+  batches: "Batches",
+  banners: "Banners & Promotions",
+  videos: "YouTube Videos",
+  gallery: "Gallery",
+  open: "Open menu",
+  collapse: "Collapse sidebar",
+  expand: "Expand sidebar",
+  comingSoon: "This page is coming soon.",
+} as const;
+
+export * from "./leads";

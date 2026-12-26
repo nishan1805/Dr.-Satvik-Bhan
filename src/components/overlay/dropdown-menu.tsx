@@ -1,16 +1,14 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { PopoverPanel, usePopover } from "./popover";
 
-const ITEM_SELECTOR = '[role="menuitem"]';
+// Also matches `menuitemradio`.
+const ITEM_SELECTOR = '[role^="menuitem"]';
+
+/** Look of one menu item; items are buttons or links with `role="menuitem"`. */
+export const MENU_ITEM_CLASS =
+  "flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 text-left text-[13px] outline-none hover:bg-hover focus-visible:bg-hover sm:min-h-9";
 
 /** Moves focus between menu items with the arrow, Home and End keys. */
 function moveFocus(event: KeyboardEvent<HTMLDivElement>): void {
@@ -25,31 +23,6 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>): void {
   if (!(event.key in targets)) return;
   event.preventDefault();
   items[targets[event.key]]?.focus();
-}
-
-/** Closes the menu on an outside press or Esc, and returns focus on Esc. */
-function useDismiss(isOpen: boolean, close: () => void) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!isOpen) return;
-    const onPress = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) close();
-    };
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      close();
-      triggerRef.current?.focus();
-    };
-    document.addEventListener("pointerdown", onPress);
-    document.addEventListener("keydown", onKey);
-    rootRef.current?.querySelector<HTMLElement>(ITEM_SELECTOR)?.focus();
-    return () => {
-      document.removeEventListener("pointerdown", onPress);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [isOpen, close]);
-  return { rootRef, triggerRef };
 }
 
 /**
@@ -68,16 +41,19 @@ export function DropdownMenu({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const close = useCallback(() => setIsOpen(false), []);
-  const { rootRef, triggerRef } = useDismiss(isOpen, close);
+  const { rootRef, triggerRef, panelRef, onBlur } = usePopover(isOpen, close, "end");
   const menuId = useId();
   const triggerId = useId();
+  useEffect(() => {
+    if (isOpen) rootRef.current?.querySelector<HTMLElement>(ITEM_SELECTOR)?.focus();
+  }, [isOpen, rootRef]);
   // Choosing an item returns focus to the trigger, so a modal opened from it can restore it.
   const select = () => {
     close();
     document.getElementById(triggerId)?.focus();
   };
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} onBlur={onBlur}>
       <button
         ref={triggerRef}
         id={triggerId}
@@ -92,7 +68,7 @@ export function DropdownMenu({
         {trigger}
       </button>
       {isOpen && (
-        <div className="absolute right-0 top-full z-20 mt-2 w-[236px] rounded-[10px] border border-line-soft bg-white p-1.5 shadow-popover">
+        <PopoverPanel ref={panelRef} className="w-[236px]">
           {header}
           <div
             id={menuId}
@@ -102,7 +78,7 @@ export function DropdownMenu({
           >
             {children(select)}
           </div>
-        </div>
+        </PopoverPanel>
       )}
     </div>
   );

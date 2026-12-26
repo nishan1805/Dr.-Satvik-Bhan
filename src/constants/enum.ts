@@ -45,3 +45,39 @@ export const HTTP_STATUS = {
   internal: 500,
   unavailable: 503,
 } as const;
+
+/** Stages a lead moves through. Matches the `lead_status` database enum. */
+export const LEAD_STATUSES = ["NEW", "CALLED", "FOLLOW_UP", "NOT_INTERESTED"] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+/** Label shown for each lead status. */
+export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
+  NEW: "New",
+  CALLED: "Called",
+  FOLLOW_UP: "Follow-up",
+  NOT_INTERESTED: "Not interested",
+};
+
+/** How a follow-up will happen. Matches the `follow_up_channel` database enum. */
+export const FOLLOW_UP_CHANNELS = ["WHATSAPP", "CALL", "EMAIL"] as const;
+export type FollowUpChannel = (typeof FOLLOW_UP_CHANNELS)[number];
+
+/** Label shown for each follow-up channel. */
+export const FOLLOW_UP_CHANNEL_LABELS: Record<FollowUpChannel, string> = {
+  WHATSAPP: "WhatsApp",
+  CALL: "Phone call",
+  EMAIL: "Email",
+};
+
+/** Choices of the date filter. */
+export const DATE_RANGES = ["7d", "30d", "month", "90d", "custom"] as const;
+export type DateRange = (typeof DATE_RANGES)[number];
+
+/** Label shown for each date filter choice. */
+export const DATE_RANGE_LABELS: Record<DateRange, string> = {
+  "7d": "Last 7 days",
+  "30d": "Last 30 days",
+  month: "This month",
+  "90d": "Last 90 days",
+  custom: "Custom range…",
+};

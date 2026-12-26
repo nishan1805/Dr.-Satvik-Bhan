@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Button } from "../button";
 import { Modal, ModalFooter } from "./modal";
 
@@ -10,6 +11,8 @@ export function ConfirmDialog({
   error,
   labels,
   isPending,
+  tone = "primary",
+  children,
   onConfirm,
   onClose,
 }: {
@@ -18,6 +21,9 @@ export function ConfirmDialog({
   error?: string;
   labels: { confirm: string; pending: string; cancel: string };
   isPending: boolean;
+  tone?: "primary" | "danger";
+  /** Extra detail under the description, such as what will be lost. */
+  children?: ReactNode;
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -25,6 +31,7 @@ export function ConfirmDialog({
     <Modal title={title} onClose={() => !isPending && onClose()}>
       <div className="flex flex-col gap-2 px-6 py-5 text-sm">
         <p className="text-text">{description}</p>
+        {children}
         {error && (
           <p role="alert" className="text-danger">
             {error}
@@ -35,7 +42,13 @@ export function ConfirmDialog({
         <Button variant="secondary" size="medium" disabled={isPending} onClick={onClose}>
           {labels.cancel}
         </Button>
-        <Button size="medium" disabled={isPending} aria-busy={isPending} onClick={onConfirm}>
+        <Button
+          variant={tone}
+          size="medium"
+          disabled={isPending}
+          aria-busy={isPending}
+          onClick={onConfirm}
+        >
           {isPending ? labels.pending : labels.confirm}
         </Button>
       </ModalFooter>

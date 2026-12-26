@@ -1,4 +1,4 @@
-import { healthResponseSchema, type HealthResponse } from "@/schemas";
+import { healthResponseSchema, type HealthResponse } from "@/constants/schema";
 import { HEALTHY_STATUS } from "@/constants";
 import { ERROR_CODES, HTTP_STATUS } from "@/constants/enum";
 import { AppError } from "@/lib/errors";

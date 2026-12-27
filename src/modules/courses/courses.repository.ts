@@ -7,20 +7,21 @@ import {
   deletedCoursesSchema,
   type CourseCountRow,
   type CourseDetailRow,
-  type CourseListQuery,
   type CourseListRow,
-} from "@/constants/schema-courses";
+  type CourseModeRow,
+} from "@/constants/schema-course-rows";
+import type { CourseListQuery } from "@/constants/schema-courses";
 import { createUntypedAdminClient } from "@/lib/supabase";
 
 const OPTION_COLUMNS = "id, name, leads(count)";
 
 const LIST_COLUMNS =
-  "id, name, category, mode, duration_label, language, student_type, target_years, fee_inr, " +
-  "is_fee_tba, status, is_visible, " +
+  "id, name, category, duration_label, language, student_type, target_years, " +
+  "is_fee_tba, status, is_visible, course_modes(mode, fee_inr, original_fee_inr), " +
   "thumbnail:media_assets!courses_thumbnail_asset_id_fkey(id, storage_path, file_name, size_bytes)";
 
 const DETAIL_COLUMNS =
-  `${LIST_COLUMNS}, slug, short_description, long_description, original_fee_inr, ` +
+  `${LIST_COLUMNS}, slug, short_description, long_description, ` +
   "allow_instalments, upclass_checkout_url, page_title, is_featured_home, published_at, " +
   "updated_at, " +
   "brochure:media_assets!courses_brochure_asset_id_fkey(id, storage_path, file_name, size_bytes), " +
@@ -72,14 +73,16 @@ export async function findCourseList(
   filters: CourseFilters,
   range: { from: number; to: number },
 ): Promise<CourseListRow[]> {
-  let query = table().select(LIST_COLUMNS);
+  // The second, inner copy keeps only courses with the mode; the first still lists them all.
+  const columns = filters.mode ? `${LIST_COLUMNS}, picked:course_modes!inner(mode)` : LIST_COLUMNS;
+  let query = table().select(columns);
   if (filters.pattern) {
     const value = `"${filters.pattern.replace(FILTER_QUOTED_SPECIAL, "\\$&")}"`;
     query = query.or(`name.ilike.${value}`);
   }
   if (filters.status) query = query.eq("status", filters.status);
   if (filters.category) query = query.eq("category", filters.category);
-  if (filters.mode) query = query.eq("mode", filters.mode);
+  if (filters.mode) query = query.eq("picked.mode", filters.mode);
   if (filters.year) query = query.contains("target_years", [filters.year]);
   if (filters.language) query = query.eq("language", filters.language);
   if (filters.student) query = query.eq("student_type", filters.student);
@@ -153,6 +156,15 @@ export async function updateCourse(
   if (error?.code === UNIQUE_VIOLATION) return "taken";
   if (error) fail("update", error.code);
   return data.length > 0;
+}
+
+/** Replaces a course's modes and prices. */
+export async function setCourseModes(id: string, modes: CourseModeRow[]): Promise<void> {
+  const { error } = await createUntypedAdminClient().rpc("set_course_modes", {
+    p_course_id: id,
+    p_modes: modes,
+  });
+  if (error) fail("modes update", error.code);
 }
 
 /** Copies a course and its content as a draft; null when it does not exist. */

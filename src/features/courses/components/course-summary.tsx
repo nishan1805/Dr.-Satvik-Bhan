@@ -10,7 +10,7 @@ import {
 } from "@/constants/enum";
 import { editCoursePath } from "@/constants/paths";
 import { formatClock } from "@/constants/regex";
-import { formatFileSize, formatRupees } from "@/lib/utils";
+import { formatFileSize, formatRupees, toModeNames } from "@/lib/utils";
 import {
   COURSE_FORM_MESSAGES as FORM,
   COURSE_ITEM_MESSAGES as ITEMS,
@@ -77,7 +77,7 @@ function List({ title, lines }: { title: string; lines: string[] }) {
   );
 }
 
-function originalFee({ feeInr, originalFeeInr }: CourseDetail): string {
+function originalFee({ feeInr, originalFeeInr }: CourseDetail["modes"][number]): string {
   if (originalFeeInr === null) return "";
   const price = formatRupees(originalFeeInr);
   if (feeInr === null || originalFeeInr <= feeInr) return price;
@@ -88,7 +88,7 @@ function Basics({ course }: { course: CourseDetail }) {
   const rows: Row[] = [
     [FORM.name, course.name],
     [FORM.category, course.category && COURSE_CATEGORY_LABELS[course.category]],
-    [FORM.mode, course.mode && COURSE_MODE_LABELS[course.mode]],
+    [FORM.mode, toModeNames(course.modes)],
     [FORM.duration, course.durationLabel],
     [FORM.language, course.language && COURSE_LANGUAGE_LABELS[course.language]],
     [FORM.studentType, course.studentType && STUDENT_TYPE_LABELS[course.studentType]],
@@ -111,9 +111,15 @@ function Basics({ course }: { course: CourseDetail }) {
 }
 
 function Pricing({ course }: { course: CourseDetail }) {
+  const fees = course.modes.flatMap((row): Row[] => {
+    const name = COURSE_MODE_LABELS[row.mode];
+    return [
+      [FORM.modeFee(name), row.feeInr === null ? "" : formatRupees(row.feeInr)],
+      [FORM.modeOriginalFee(name), originalFee(row)],
+    ];
+  });
   const rows: Row[] = [
-    [FORM.fee, course.feeInr === null ? "" : formatRupees(course.feeInr)],
-    [FORM.originalFee, originalFee(course)],
+    ...fees,
     [FORM.instalments, course.allowInstalments ? TEXT.instalmentsOn : TEXT.off],
     [FORM.feeTba, course.isFeeTba ? TEXT.on : TEXT.off],
     [FORM.checkoutUrl, course.checkoutUrl],

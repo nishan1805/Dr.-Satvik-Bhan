@@ -25,7 +25,7 @@ import { Card, StepFooter, WizardShell } from "./wizard-shell";
 type Values = {
   name: string;
   category: string;
-  mode: string;
+  modes: string[];
   durationLabel: string;
   language: string;
   studentType: string;
@@ -35,7 +35,7 @@ type Values = {
 const toValues = (course: CourseDetail | null): Values => ({
   name: course?.name ?? "",
   category: course?.category ?? "",
-  mode: course?.mode ?? "",
+  modes: course?.modes.map(({ mode }) => mode) ?? [],
   durationLabel: course?.durationLabel ?? "",
   language: course?.language ?? "",
   studentType: course?.studentType ?? "",
@@ -44,7 +44,6 @@ const toValues = (course: CourseDetail | null): Values => ({
 
 const CHOICES = [
   { name: "category", values: COURSE_CATEGORIES, labels: COURSE_CATEGORY_LABELS },
-  { name: "mode", values: COURSE_MODES, labels: COURSE_MODE_LABELS },
   { name: "language", values: COURSE_LANGUAGES, labels: COURSE_LANGUAGE_LABELS },
   { name: "studentType", values: STUDENT_TYPES, labels: STUDENT_TYPE_LABELS },
 ] as const;
@@ -65,6 +64,20 @@ function BasicsCard({
   const { errors } = form.formState;
   const set = (name: keyof Values, value: Values[keyof Values]) =>
     form.setValue(name, value, { shouldDirty: true });
+  const choiceSelect = (choice: (typeof CHOICES)[number]) => (
+    <Select
+      key={choice.name}
+      label={TEXT[choice.name]}
+      value={values[choice.name] ?? ""}
+      options={toOptions<string>(
+        choice.values,
+        choice.labels as Record<string, string>,
+        TEXT.notSet,
+      )}
+      error={errors[choice.name]?.message}
+      onChange={(value) => set(choice.name, value)}
+    />
+  );
   return (
     <Card title={TEXT.steps[0]}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -77,20 +90,15 @@ function BasicsCard({
             {...form.register("name")}
           />
         </div>
-        {CHOICES.map((choice) => (
-          <Select
-            key={choice.name}
-            label={TEXT[choice.name]}
-            value={values[choice.name] ?? ""}
-            options={toOptions<string>(
-              choice.values,
-              choice.labels as Record<string, string>,
-              TEXT.notSet,
-            )}
-            error={errors[choice.name]?.message}
-            onChange={(value) => set(choice.name, value)}
-          />
-        ))}
+        {choiceSelect(CHOICES[0])}
+        <MultiSelect
+          label={TEXT.mode}
+          placeholder={TEXT.modePlaceholder}
+          options={COURSE_MODES.map((mode) => ({ value: mode, label: COURSE_MODE_LABELS[mode] }))}
+          values={values.modes ?? []}
+          onChange={(picked) => set("modes", picked)}
+        />
+        {CHOICES.slice(1).map(choiceSelect)}
         <TextInput
           compact
           label={TEXT.duration}

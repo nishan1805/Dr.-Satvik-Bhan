@@ -1,5 +1,6 @@
 // Small helpers shared by every module. Pure, so the server and the browser can both use them.
 import type { FieldValues, Path as FieldPath, UseFormSetError } from "react-hook-form";
+import { COURSE_MODE_LABELS, type CourseMode } from "@/constants/enum";
 import { API_PREFIX, DASHBOARD_PATH } from "@/constants/paths";
 import {
   CSV_FORMULA_START,
@@ -107,3 +108,7 @@ export const toOptions = <Value extends string>(
   { value: "", label: blank },
   ...values.map((value) => ({ value: value as string, label: labels[value] })),
 ];
+
+/** "Online, Hybrid" */
+export const toModeNames = (modes: { mode: CourseMode }[]) =>
+  modes.map(({ mode }) => COURSE_MODE_LABELS[mode]).join(", ");

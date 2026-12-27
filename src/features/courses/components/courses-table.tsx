@@ -12,14 +12,13 @@ import {
 import {
   COURSE_CATEGORY_LABELS,
   COURSE_LANGUAGE_LABELS,
-  COURSE_MODE_LABELS,
   COURSE_STATUSES,
   COURSE_STATUS_LABELS,
   STUDENT_TYPE_LABELS,
   type CourseStatus,
 } from "@/constants/enum";
 import { editCoursePath } from "@/constants/paths";
-import { formatRupees } from "@/lib/utils";
+import { formatRupees, toModeNames } from "@/lib/utils";
 import { COURSES_MESSAGES as TEXT } from "@/messages";
 import type { CourseSummary } from "@/modules/courses/courses.service";
 
@@ -144,9 +143,13 @@ function CourseCell({ course }: { course: CourseSummary }) {
   );
 }
 
-const fee = ({ isFeeTba, feeInr }: CourseSummary) => {
+/** One fee per mode, in the order the modes are listed: "₹22,000 / ₹28,000". */
+const fee = ({ isFeeTba, modes }: CourseSummary) => {
   if (isFeeTba) return TEXT.feeTba;
-  return feeInr === null ? TEXT.none : formatRupees(feeInr);
+  if (modes.every(({ feeInr }) => feeInr === null)) return TEXT.none;
+  return modes
+    .map(({ feeInr }) => (feeInr === null ? TEXT.none : formatRupees(feeInr)))
+    .join(" / ");
 };
 
 const detailColumns: Column<CourseSummary>[] = [
@@ -155,7 +158,7 @@ const detailColumns: Column<CourseSummary>[] = [
   {
     key: "mode",
     header: HEAD.mode,
-    cell: (row) => (row.mode ? COURSE_MODE_LABELS[row.mode] : TEXT.none),
+    cell: (row) => toModeNames(row.modes) || TEXT.none,
   },
   {
     key: "language",
@@ -167,7 +170,11 @@ const detailColumns: Column<CourseSummary>[] = [
     header: HEAD.student,
     cell: (row) => (row.studentType ? STUDENT_TYPE_LABELS[row.studentType] : TEXT.none),
   },
-  { key: "fee", header: HEAD.fee, cell: fee },
+  {
+    key: "fee",
+    header: HEAD.fee,
+    cell: (row) => <span className="whitespace-nowrap">{fee(row)}</span>,
+  },
   {
     key: "status",
     header: HEAD.status,

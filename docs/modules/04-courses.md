@@ -9,8 +9,8 @@ Figma: list `817:50746`, wizard steps `817:50908` to `817:51308`, edit `817:5158
 ```mermaid
 flowchart TD
     List(["Courses list"]) --> Start["Add new course / Edit"]
-    Start --> S1["1. Basic details: name *, category *, mode * (one), duration, language, student type, target years, thumbnail"]
-    S1 --> S2["2. Pricing: fee, original fee, instalments, Fee TBA, Upclass URL *"]
+    Start --> S1["1. Basic details: name *, category *, modes * (one or more), duration, language, student type, target years, thumbnail"]
+    S1 --> S2["2. Pricing: fee and original fee per mode, instalments, Fee TBA, Upclass URL *"]
     S2 --> S3["3. Content: descriptions, syllabus modules, what's included"]
     S3 --> S4["4. Extras: free lectures, FAQs, brochure PDF, slug, page title"]
     S4 --> S5["5. Review: Edit link jumps back to any step"]
@@ -41,7 +41,7 @@ flowchart TD
     List --> Export["Export CSV of the ticked rows"]
 ```
 
-"View live page" and "Preview" are built with the website. Status is written as Upcoming and Closed everywhere (some Figma frames say "Coming soon" and "Completed"). The Figma mode dropdown shows two ticks by mistake: a course has exactly one mode.
+"View live page" and "Preview" are built with the website. Status is written as Upcoming and Closed everywhere (some Figma frames say "Coming soon" and "Completed"). A course can be offered in more than one mode, each with its own price. Payment does not happen on this site: "Enrol Now" redirects to the course's checkout URL, one per course.
 
 ## 3. Workflow: course status
 
@@ -65,6 +65,7 @@ erDiagram
     direction LR
     media_assets o|..o{ courses : "thumbnail"
     media_assets o|..o{ courses : "brochure"
+    courses ||--o{ course_modes : "offered as"
     courses ||--o{ syllabus_modules : "contains"
     courses ||--o{ preview_lectures : "previews"
     courses ||--o{ course_features : "includes"
@@ -76,7 +77,6 @@ erDiagram
         text name
         text slug UK "nullable"
         course_category category "nullable"
-        delivery_mode mode "nullable"
         text duration_label "nullable"
         course_language language "nullable"
         student_type student_type "nullable"
@@ -85,8 +85,6 @@ erDiagram
         varchar long_description "nullable"
         uuid thumbnail_asset_id FK "nullable"
         uuid brochure_asset_id FK "nullable"
-        numeric fee_inr "nullable"
-        numeric original_fee_inr "nullable"
         boolean is_fee_tba
         boolean allow_instalments
         text upclass_checkout_url "nullable"
@@ -99,6 +97,12 @@ erDiagram
         uuid updated_by FK "nullable"
         timestamptz created_at
         timestamptz updated_at
+    }
+    course_modes {
+        uuid course_id PK, FK
+        delivery_mode mode PK
+        numeric fee_inr "nullable"
+        numeric original_fee_inr "nullable"
     }
     syllabus_modules {
         uuid id PK
@@ -160,7 +164,6 @@ Master course record. Only `name` is mandatory while DRAFT. Courses that exist b
 | `name`                 | text            | no   |     | up to 160                                                           | Course name *                  |
 | `slug`                 | text            | yes  | UK  | unique; required to publish                                         | URL slug                       |
 | `category`             | course_category | yes  |     | required to publish                                                 | Category *                     |
-| `mode`                 | delivery_mode   | yes  |     | one of Online, Offline, Hybrid; required to publish                 | Mode *                         |
 | `duration_label`       | text            | yes  |     | free text                                                           | Duration                       |
 | `language`             | course_language | yes  |     |                                                                     | Language                       |
 | `student_type`         | student_type    | yes  |     |                                                                     | Student type                   |
@@ -169,8 +172,6 @@ Master course record. Only `name` is mandatory while DRAFT. Courses that exist b
 | `long_description`     | varchar         | yes  |     | max 1200                                                            | Long description               |
 | `thumbnail_asset_id`   | uuid            | yes  | FK  | media_assets.id; JPG/PNG 1280x720, max 1 MB                         | Thumbnail                      |
 | `brochure_asset_id`    | uuid            | yes  | FK  | media_assets.id; PDF, max 10 MB                                     | Course Brochure / Syllabus PDF |
-| `fee_inr`              | numeric         | yes  |     | numeric(10,2), >= 0; required to publish unless is_fee_tba          | Fee (₹)                        |
-| `original_fee_inr`     | numeric         | yes  |     | >= fee_inr; website shows it struck through with % off              | Original Fee (₹), optional     |
 | `is_fee_tba`           | boolean         | no   |     | default false; hides fees and checkout                              | Fee TBA                        |
 | `allow_instalments`    | boolean         | no   |     | default false; 2 parts, 1 month apart                               | Allow instalments              |
 | `upclass_checkout_url` | text            | yes  |     | https; required to publish unless is_fee_tba                        | Upclass Checkout URL *         |
@@ -183,6 +184,17 @@ Master course record. Only `name` is mandatory while DRAFT. Courses that exist b
 | `updated_by`           | uuid            | yes  | FK  | admin_profiles.id                                                   |                                |
 | `created_at`           | timestamptz     | no   |     | default now()                                                       |                                |
 | `updated_at`           | timestamptz     | no   |     | default now()                                                       |                                |
+
+#### `course_modes`
+
+The modes a course is offered in, one row each, with its price. Shown in the order Online, Offline, Hybrid.
+
+| Column             | Type          | Null | Key    | Rule / reference                                           | Screen field               |
+| ------------------ | ------------- | ---- | ------ | ---------------------------------------------------------- | -------------------------- |
+| `course_id`        | uuid          | no   | PK, FK | courses.id, cascade                                        |                            |
+| `mode`             | delivery_mode | no   | PK     | Online, Offline or Hybrid; at least one to publish         | Mode *                     |
+| `fee_inr`          | numeric       | yes  |        | numeric(10,2), >= 0; required to publish unless is_fee_tba | Fee (₹)                    |
+| `original_fee_inr` | numeric       | yes  |        | >= fee_inr; website shows it struck through with % off     | Original Fee (₹), optional |
 
 #### `syllabus_modules`
 
@@ -264,6 +276,14 @@ There is no manual reordering anywhere. Every list, including the items inside a
 
 So the syllabus reads newest first too: to show Module 1, 2, 3 on the website, add them as 3, 2, 1. The same goes for free lectures.
 
+### Modes and fees
+
+- Each ticked mode has its own Fee and Original Fee in step 2. Unticking a mode removes its price.
+- Publishing needs at least one mode, and a fee for every ticked mode unless the fee is TBA.
+- The list shows the modes as "Online, Hybrid" and the fees in the same order as "₹22,000 / ₹28,000"; the CSV export does the same.
+- The Mode filter finds every course that has that mode.
+- A batch keeps its own copy of a mode and price (see [Batches](05-batches.md)), so changing them here does not change existing batches.
+
 ### Target years
 
 There is no target year table: each course keeps its years in `courses.target_years`, such as `{2027, 2028}`. The current year comes from the server date (Asia/Kolkata), so nobody has to add years.
@@ -301,8 +321,8 @@ There is no target year table: each course keeps its years in `courses.target_ye
 
 `[kind]` is `modules`, `lectures`, `features` or `faqs`. The list and the wizard pages have no read API: the server pages call the services.
 
-- One Zod schema per step for the form; publishing also checks category, mode, URL slug, and fee and checkout URL unless the fee is TBA. A course that is on the website cannot lose one of these.
-- Each write is one statement or one database function, so nothing is left half saved.
+- One Zod schema per step for the form; publishing also checks category, at least one mode, URL slug, and each mode's fee and the checkout URL unless the fee is TBA. A course that is on the website cannot lose one of these. A mode added to such a course in step 1 has no fee until step 2 is saved, and step 2 does not save without it.
+- Each write is one statement or one database function. Steps 1 and 2 use two: the course, then its modes and prices. If the second fails the step shows an error, and saving again completes it.
 - A thumbnail or brochure goes straight from the browser to storage; the server reads its first bytes before recording it.
 - "Batches" column is a count from `batches.course_id`, added with the Batches module. Deleting a course will then also hide its batches.
 - Slug is generated from the name, editable, unique.
@@ -311,8 +331,6 @@ There is no target year table: each course keeps its years in `courses.target_ye
 
 | Design shows                            | We build                                                  |
 | --------------------------------------- | --------------------------------------------------------- |
-| Mode as a multi-select with two ticks   | One mode per course (the two ticks are a mistake)         |
-| A fee pair for each mode                | One Fee and one Original Fee                              |
 | Drag to reorder syllabus and lectures   | No reordering; newest first                               |
 | Export as CSV and as Excel (.xlsx)      | CSV only (opens in Excel; .xlsx would need a new library) |
 | "Coming soon" and "Completed" in places | "Upcoming" and "Closed"                                   |
@@ -320,6 +338,6 @@ There is no target year table: each course keeps its years in `courses.target_ye
 
 ## 9. Status
 
-Built: the database (migrations `20261227100000` and `20261227110000`), the list, the five wizard steps and the edit screen.
+Built: the database (migration `20261227100000`), the list, the five wizard steps and the edit screen.
 
 Built later: "Preview" and "View live page" (with the website), the "Batches" count (with the Batches module).

@@ -1,52 +1,14 @@
 // The add and edit screens of one course: its fields, files and content.
 import { COURSE_BUCKET, COURSE_LIMITS, COURSE_UPLOADS, type CourseFileKind } from "@/constants";
-import { ERROR_CODES, HTTP_STATUS } from "@/constants/enum";
+import type { CourseMode } from "@/constants/enum";
 import { toSlug, UPLOAD_NAME } from "@/constants/regex";
-import type {
-  CourseCreate,
-  CourseDetailRow,
-  CoursePatch,
-  CourseUpload,
-} from "@/constants/schema-courses";
-import { AppError } from "@/lib/errors";
+import type { CourseDetailRow, CourseModeRow } from "@/constants/schema-course-rows";
+import type { CourseCreate, CoursePatch, CourseUpload } from "@/constants/schema-courses";
 import { COURSE_RESPONSES } from "@/messages";
 import * as media from "@/modules/media/media.service";
 import * as items from "./course-items.repository";
+import { findMissing, incomplete, invalid, isLive, notFound, toModeFees } from "./course-rules";
 import * as repository from "./courses.repository";
-
-const notFound = (message: string = COURSE_RESPONSES.notFound) =>
-  new AppError(ERROR_CODES.notFound, message, HTTP_STATUS.notFound);
-
-const invalid = (message: string, fields?: Record<string, string>) =>
-  new AppError(ERROR_CODES.validation, message, HTTP_STATUS.badRequest, fields);
-
-/** What a course must have before it can be on the website. */
-const PUBLISH_FIELDS = [
-  { field: "category", column: "category", label: "Category", step: 1, unlessTba: false },
-  { field: "mode", column: "mode", label: "Mode", step: 1, unlessTba: false },
-  { field: "feeInr", column: "fee_inr", label: "Fee", step: 2, unlessTba: true },
-  {
-    field: "checkoutUrl",
-    column: "upclass_checkout_url",
-    label: "Upclass checkout URL",
-    step: 2,
-    unlessTba: true,
-  },
-  { field: "slug", column: "slug", label: "URL slug", step: 4, unlessTba: false },
-] as const;
-
-export type Missing = { field: string; label: string; step: number };
-
-export function findMissing(course: Record<string, unknown>): Missing[] {
-  return PUBLISH_FIELDS.filter(
-    ({ column, unlessTba }) => !(unlessTba && course.is_fee_tba) && course[column] === null,
-  ).map(({ field, label, step }) => ({ field, label, step }));
-}
-
-export function incomplete(missing: Missing[]): AppError {
-  const message = COURSE_RESPONSES.incomplete(missing.map(({ label }) => label));
-  return invalid(message, Object.fromEntries(missing.map(({ field, label }) => [field, label])));
-}
 
 export async function requireCourse(id: string): Promise<CourseDetailRow> {
   const row = await repository.findCourseDetail(id);
@@ -79,13 +41,11 @@ function toFields(row: CourseDetailRow) {
     name: row.name,
     slug: row.slug,
     category: row.category,
-    mode: row.mode,
+    modes: toModeFees(row.course_modes),
     durationLabel: row.duration_label,
     language: row.language,
     studentType: row.student_type,
     targetYears: row.target_years,
-    feeInr: row.fee_inr,
-    originalFeeInr: row.original_fee_inr,
     allowInstalments: row.allow_instalments,
     isFeeTba: row.is_fee_tba,
     checkoutUrl: row.upclass_checkout_url,
@@ -155,13 +115,10 @@ export type CourseDetail = Awaited<ReturnType<typeof getCourse>>;
 const FIELD_COLUMNS = {
   name: "name",
   category: "category",
-  mode: "mode",
   durationLabel: "duration_label",
   language: "language",
   studentType: "student_type",
   targetYears: "target_years",
-  feeInr: "fee_inr",
-  originalFeeInr: "original_fee_inr",
   allowInstalments: "allow_instalments",
   isFeeTba: "is_fee_tba",
   checkoutUrl: "upclass_checkout_url",
@@ -202,7 +159,7 @@ async function attachFile(
 
 /** A new draft from step 1; returns its id. */
 export async function createCourse(input: CourseCreate, adminId: string): Promise<string> {
-  const { thumbnail, ...fields } = input;
+  const { thumbnail, modes, ...fields } = input;
   const assetId = thumbnail ? await attachFile("thumbnail", thumbnail, adminId) : null;
   const id = await repository.insertCourse({
     ...toColumns(fields),
@@ -211,23 +168,35 @@ export async function createCourse(input: CourseCreate, adminId: string): Promis
     created_by: adminId,
     updated_by: adminId,
   });
-  if (id !== "taken") return id;
-  if (assetId) await media.discardImages(COURSE_BUCKET, [assetId]);
-  throw invalid(COURSE_RESPONSES.slugTaken);
+  if (id === "taken") {
+    if (assetId) await media.discardImages(COURSE_BUCKET, [assetId]);
+    throw invalid(COURSE_RESPONSES.slugTaken);
+  }
+  await repository.setCourseModes(id, nextModes({ modes }, []) ?? []);
+  return id;
 }
 
-/** Saves one step. A course on the website must stay complete. */
-export async function updateCourse(id: string, patch: CoursePatch, adminId: string) {
-  const current = await requireCourse(id);
-  const columns = toColumns(patch);
-  // Courses added before this screen have no address yet; one is made from the name.
-  if (!current.slug && patch.slug === undefined) {
-    columns.slug = await freeSlug(patch.name ?? current.name);
+/** The modes to save: step 1 sends which ones, step 2 their prices. Null when neither came. */
+function nextModes(patch: CoursePatch, saved: CourseModeRow[]): CourseModeRow[] | null {
+  if (patch.fees) {
+    return patch.fees.map(({ mode, feeInr, originalFeeInr }) => ({
+      mode,
+      fee_inr: feeInr,
+      original_fee_inr: originalFeeInr,
+    }));
   }
-  if (current.status === "PUBLISHED" || current.status === "UPCOMING") {
-    const missing = findMissing({ ...current, ...columns });
-    if (missing.length) throw incomplete(missing);
-  }
+  const keep = (mode: CourseMode) =>
+    saved.find((row) => row.mode === mode) ?? { mode, fee_inr: null, original_fee_inr: null };
+  return patch.modes?.map(keep) ?? null;
+}
+
+/** Saves the course's own columns and files, then drops the files they replaced. */
+async function saveColumns(
+  current: CourseDetailRow,
+  patch: CoursePatch,
+  columns: Record<string, unknown>,
+  adminId: string,
+): Promise<void> {
   const added: string[] = [];
   const replaced: string[] = [];
   try {
@@ -240,7 +209,7 @@ export async function updateCourse(id: string, patch: CoursePatch, adminId: stri
       if (old) replaced.push(old);
       columns[`${kind}_asset_id`] = assetId;
     }
-    const result = await repository.updateCourse(id, { ...columns, updated_by: adminId });
+    const result = await repository.updateCourse(current.id, { ...columns, updated_by: adminId });
     if (result === false) throw notFound();
     if (result === "taken") {
       throw invalid(COURSE_RESPONSES.slugTaken, { slug: COURSE_RESPONSES.slugTaken });
@@ -250,4 +219,24 @@ export async function updateCourse(id: string, patch: CoursePatch, adminId: stri
     throw error;
   }
   await media.discardImages(COURSE_BUCKET, replaced);
+}
+
+/** Saves one step. A course on the website must stay complete. */
+export async function updateCourse(id: string, patch: CoursePatch, adminId: string) {
+  const current = await requireCourse(id);
+  const columns = toColumns(patch);
+  // Courses added before this screen have no address yet; one is made from the name.
+  if (!current.slug && patch.slug === undefined) {
+    columns.slug = await freeSlug(patch.name ?? current.name);
+  }
+  const modes = nextModes(patch, current.course_modes);
+  if (isLive(current.status)) {
+    // A mode added in step 1 gets its fee in step 2, so fees are only checked with prices.
+    const isPricing = patch.fees !== undefined || patch.isFeeTba !== undefined;
+    const next = { ...current, ...columns, course_modes: modes ?? current.course_modes };
+    const missing = findMissing(next).filter(({ field }) => isPricing || field !== "fees");
+    if (missing.length) throw incomplete(missing);
+  }
+  await saveColumns(current, patch, columns, adminId);
+  if (modes) await repository.setCourseModes(id, modes);
 }

@@ -10,7 +10,6 @@ create type public.course_status as enum ('DRAFT', 'UPCOMING', 'PUBLISHED', 'CLO
 alter table public.courses
   add column slug text unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   add column category public.course_category,
-  add column mode public.delivery_mode,
   add column duration_label text check (char_length(duration_label) <= 60),
   add column language public.course_language,
   add column student_type public.student_type,
@@ -19,8 +18,6 @@ alter table public.courses
   add column long_description text check (char_length(long_description) <= 1200),
   add column thumbnail_asset_id uuid references public.media_assets (id),
   add column brochure_asset_id uuid references public.media_assets (id),
-  add column fee_inr numeric(10, 2) check (fee_inr >= 0),
-  add column original_fee_inr numeric(10, 2) check (original_fee_inr >= 0),
   add column is_fee_tba boolean not null default false,
   add column allow_instalments boolean not null default false,
   add column upclass_checkout_url text check (char_length(upclass_checkout_url) <= 500),
@@ -30,14 +27,24 @@ alter table public.courses
   add column is_featured_home boolean not null default false,
   add column published_at timestamptz,
   add column created_by uuid references public.admin_profiles (id) on delete set null,
-  add column updated_by uuid references public.admin_profiles (id) on delete set null,
-  add constraint courses_original_not_below_fee check (original_fee_inr >= fee_inr);
+  add column updated_by uuid references public.admin_profiles (id) on delete set null;
 
 create index courses_list on public.courses (created_at desc, name, id);
 create index courses_status on public.courses (status, created_at desc);
 create index courses_target_years on public.courses using gin (target_years);
 create index courses_thumbnail on public.courses (thumbnail_asset_id);
 create index courses_brochure on public.courses (brochure_asset_id);
+
+-- A course can be offered in more than one mode, each with its own price.
+create table public.course_modes (
+  course_id uuid not null references public.courses (id) on delete cascade,
+  mode public.delivery_mode not null,
+  fee_inr numeric(10, 2) check (fee_inr >= 0),
+  original_fee_inr numeric(10, 2) check (original_fee_inr >= 0),
+  primary key (course_id, mode),
+  check (original_fee_inr >= fee_inr)
+);
+create index course_modes_mode_idx on public.course_modes (mode);
 
 create table public.syllabus_modules (
   id uuid primary key default gen_random_uuid(),
@@ -116,11 +123,26 @@ as $$
   from public.courses c
   where (p_pattern is null or c.name ilike p_pattern)
     and (p_category is null or c.category = p_category)
-    and (p_mode is null or c.mode = p_mode)
+    and (p_mode is null or exists (
+      select 1 from public.course_modes m where m.course_id = c.id and m.mode = p_mode
+    ))
     and (p_year is null or c.target_years @> array[p_year])
     and (p_language is null or c.language = p_language)
     and (p_student is null or c.student_type = p_student)
   group by c.status;
+$$;
+
+-- Makes a course's modes and prices match the list, in one step.
+create function public.set_course_modes(p_course_id uuid, p_modes jsonb)
+returns void
+language sql
+set search_path = ''
+as $$
+  delete from public.course_modes where course_id = p_course_id;
+  insert into public.course_modes (course_id, mode, fee_inr, original_fee_inr)
+  select p_course_id, m.mode, m.fee_inr, m.original_fee_inr
+  from jsonb_to_recordset(p_modes)
+    as m(mode public.delivery_mode, fee_inr numeric, original_fee_inr numeric);
 $$;
 
 -- A new feature written for a course, linked in the same step.
@@ -168,20 +190,18 @@ declare
   v_id uuid;
 begin
   insert into public.courses (
-    name, slug, category, mode, duration_label, language, student_type, target_years,
-    short_description, long_description, thumbnail_asset_id, brochure_asset_id, fee_inr,
-    original_fee_inr, is_fee_tba, allow_instalments, upclass_checkout_url, page_title,
-    created_by, updated_by
+    name, slug, category, duration_label, language, student_type, target_years,
+    short_description, long_description, thumbnail_asset_id, brochure_asset_id,
+    is_fee_tba, allow_instalments, upclass_checkout_url, page_title, created_by, updated_by
   )
-  select p_name, p_slug, category, mode, duration_label, language, student_type, target_years,
-    short_description, long_description, thumbnail_asset_id, brochure_asset_id, fee_inr,
-    original_fee_inr, is_fee_tba, allow_instalments, upclass_checkout_url, null,
-    p_admin_id, p_admin_id
+  select p_name, p_slug, category, duration_label, language, student_type, target_years,
+    short_description, long_description, thumbnail_asset_id, brochure_asset_id,
+    is_fee_tba, allow_instalments, upclass_checkout_url, null, p_admin_id, p_admin_id
   from public.courses where id = p_id
   returning id into v_id;
-  if v_id is null then
-    return null;
-  end if;
+  if v_id is null then return null; end if;
+  insert into public.course_modes (course_id, mode, fee_inr, original_fee_inr)
+  select v_id, mode, fee_inr, original_fee_inr from public.course_modes where course_id = p_id;
   insert into public.syllabus_modules
     (course_id, title, topics, lecture_count, estimated_duration, created_at)
   select v_id, title, topics, lecture_count, estimated_duration, created_at
@@ -226,23 +246,55 @@ begin
 end;
 $$;
 
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('courses', 'courses', true, 10485760,
-  array['image/jpeg', 'image/png', 'application/pdf'])
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
+  ('courses', 'courses', true, 10485760, array['image/jpeg', 'image/png', 'application/pdf'])
 on conflict (id) do nothing;
 
+alter table public.course_modes enable row level security;
 alter table public.syllabus_modules enable row level security;
 alter table public.preview_lectures enable row level security;
 alter table public.features enable row level security;
 alter table public.course_features enable row level security;
 alter table public.faqs enable row level security;
 alter table public.course_faqs enable row level security;
-revoke all on public.syllabus_modules, public.preview_lectures, public.features,
+revoke all on public.course_modes, public.syllabus_modules, public.preview_lectures, public.features,
   public.course_features, public.faqs, public.course_faqs from anon, authenticated;
-grant select, insert, update, delete on public.syllabus_modules, public.preview_lectures,
+grant select, insert, update, delete on public.course_modes, public.syllabus_modules, public.preview_lectures,
   public.features, public.course_features, public.faqs, public.course_faqs to service_role;
 
-revoke execute on function public.course_counts, public.add_course_feature,
-  public.add_course_faq, public.duplicate_course from public, anon, authenticated;
-grant execute on function public.course_counts, public.add_course_feature,
-  public.add_course_faq, public.duplicate_course to service_role;
+-- Deletes courses with what only they used, in one step.
+create function public.delete_courses(p_ids uuid[])
+returns jsonb
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_assets uuid[]; v_removed int;
+begin
+  select coalesce(array_agg(f.asset_id), '{}') into v_assets
+  from public.courses c
+  cross join lateral unnest(array[c.thumbnail_asset_id, c.brochure_asset_id]) as f(asset_id)
+  where c.id = any(p_ids) and f.asset_id is not null;
+
+  delete from public.courses where id = any(p_ids);
+  get diagnostics v_removed = row_count;
+
+  -- A feature or FAQ not saved for reuse has no other place to show.
+  delete from public.features f where not f.is_reusable
+    and not exists (select 1 from public.course_features l where l.feature_id = f.id);
+  delete from public.faqs f where not f.is_reusable
+    and not exists (select 1 from public.course_faqs l where l.faq_id = f.id);
+
+  return jsonb_build_object(
+    'removed', v_removed,
+    'removed_paths', to_jsonb(public.remove_unused_media(v_assets))
+  );
+end;
+$$;
+
+revoke execute on function public.course_counts, public.set_course_modes,
+  public.add_course_feature, public.add_course_faq, public.duplicate_course,
+  public.delete_courses from public, anon, authenticated;
+grant execute on function public.course_counts, public.set_course_modes,
+  public.add_course_feature, public.add_course_faq, public.duplicate_course,
+  public.delete_courses to service_role;

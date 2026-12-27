@@ -29,6 +29,17 @@ const amount = (max: number, message: string) =>
 
 const fee = amount(COURSE_LIMITS.fee, MESSAGES.fee);
 
+const hasNoRepeats = (values: string[]) => new Set(values).size === values.length;
+
+type Fees = { feeInr?: number | null; originalFeeInr?: number | null };
+const isFeeOrderValid = ({ feeInr, originalFeeInr }: Fees) =>
+  feeInr == null || originalFeeInr == null || originalFeeInr >= feeInr;
+
+/** The price of one mode. */
+const modeFee = z
+  .object({ mode: z.enum(COURSE_MODES), feeInr: fee, originalFeeInr: fee })
+  .refine(isFeeOrderValid, { path: ["originalFeeInr"], error: MESSAGES.originalFee });
+
 const isLectureUrl = (value: string) => {
   if (!URL.canParse(value)) return false;
   const { protocol, hostname } = new URL(value);
@@ -40,7 +51,7 @@ const isLectureUrl = (value: string) => {
 const basicsShape = {
   name: requiredText(COURSE_LIMITS.name, MESSAGES.name),
   category: optionalChoice(COURSE_CATEGORIES),
-  mode: optionalChoice(COURSE_MODES),
+  modes: z.array(z.enum(COURSE_MODES)).refine(hasNoRepeats, MESSAGES.repeatedMode),
   durationLabel: optionalText(COURSE_LIMITS.duration),
   language: optionalChoice(COURSE_LANGUAGES),
   studentType: optionalChoice(STUDENT_TYPES),
@@ -49,8 +60,9 @@ const basicsShape = {
 
 /** Step 2. */
 const pricingShape = {
-  feeInr: fee,
-  originalFeeInr: fee,
+  fees: z
+    .array(modeFee)
+    .refine((list) => hasNoRepeats(list.map(({ mode }) => mode)), MESSAGES.repeatedMode),
   allowInstalments: z.boolean(),
   isFeeTba: z.boolean(),
   checkoutUrl: z.preprocess(
@@ -78,13 +90,8 @@ const uploadedFile = z
   .object({ path: z.string().max(80), fileName: z.string().max(COURSE_LIMITS.fileName) })
   .nullable();
 
-type Fees = { feeInr?: number | null; originalFeeInr?: number | null };
-const isFeeOrderValid = ({ feeInr, originalFeeInr }: Fees) =>
-  feeInr == null || originalFeeInr == null || originalFeeInr >= feeInr;
-const feeOrderError = { path: ["originalFeeInr"], error: MESSAGES.originalFee };
-
 export const courseBasicsSchema = z.object(basicsShape);
-export const coursePricingSchema = z.object(pricingShape).refine(isFeeOrderValid, feeOrderError);
+export const coursePricingSchema = z.object(pricingShape);
 export const courseDescriptionsSchema = z.object({
   shortDescription: contentShape.shortDescription,
   longDescription: contentShape.longDescription,
@@ -110,8 +117,7 @@ export const coursePatchSchema = z
     thumbnail: uploadedFile,
     brochure: uploadedFile,
   })
-  .partial()
-  .refine(isFeeOrderValid, feeOrderError);
+  .partial();
 export type CoursePatch = z.infer<typeof coursePatchSchema>;
 
 /** Publishing, the status menu, the Visible switch and "Feature on homepage". */
@@ -206,92 +212,3 @@ export const courseListQuerySchema = z.object({
   student: z.enum(STUDENT_TYPES).optional().catch(undefined),
 });
 export type CourseListQuery = z.infer<typeof courseListQuerySchema>;
-
-const fileRow = z
-  .object({
-    id: z.uuid(),
-    storage_path: z.string(),
-    file_name: z.string(),
-    size_bytes: z.number(),
-  })
-  .nullable();
-
-export const courseListRowSchema = z.object({
-  id: z.uuid(),
-  name: z.string(),
-  category: z.enum(COURSE_CATEGORIES).nullable(),
-  mode: z.enum(COURSE_MODES).nullable(),
-  duration_label: z.string().nullable(),
-  language: z.enum(COURSE_LANGUAGES).nullable(),
-  student_type: z.enum(STUDENT_TYPES).nullable(),
-  target_years: z.array(z.number()),
-  fee_inr: z.number().nullable(),
-  is_fee_tba: z.boolean(),
-  status: z.enum(COURSE_STATUSES),
-  is_visible: z.boolean(),
-  thumbnail: fileRow,
-});
-export type CourseListRow = z.infer<typeof courseListRowSchema>;
-
-const featureRowSchema = z.object({
-  id: z.uuid(),
-  title: z.string(),
-  short_note: z.string().nullable(),
-  is_reusable: z.boolean(),
-});
-const faqRowSchema = z.object({
-  id: z.uuid(),
-  question: z.string(),
-  answer: z.string(),
-  is_reusable: z.boolean(),
-});
-
-export const courseDetailRowSchema = courseListRowSchema.extend({
-  slug: z.string().nullable(),
-  short_description: z.string().nullable(),
-  long_description: z.string().nullable(),
-  original_fee_inr: z.number().nullable(),
-  allow_instalments: z.boolean(),
-  upclass_checkout_url: z.string().nullable(),
-  page_title: z.string().nullable(),
-  is_featured_home: z.boolean(),
-  published_at: z.string().nullable(),
-  updated_at: z.string(),
-  brochure: fileRow,
-  syllabus_modules: z.array(
-    z.object({
-      id: z.uuid(),
-      title: z.string(),
-      topics: z.string().nullable(),
-      lecture_count: z.number().nullable(),
-      estimated_duration: z.string().nullable(),
-    }),
-  ),
-  preview_lectures: z.array(
-    z.object({
-      id: z.uuid(),
-      title: z.string(),
-      video_url: z.string(),
-      duration_seconds: z.number().nullable(),
-      topic_tag: z.string().nullable(),
-    }),
-  ),
-  course_features: z.array(z.object({ features: featureRowSchema })),
-  course_faqs: z.array(z.object({ faqs: faqRowSchema })),
-});
-export type CourseDetailRow = z.infer<typeof courseDetailRowSchema>;
-
-const linkCount = z.array(z.object({ count: z.number() }));
-export const featureLibraryRowSchema = featureRowSchema.extend({ course_features: linkCount });
-export const faqLibraryRowSchema = faqRowSchema.extend({ course_faqs: linkCount });
-
-export const courseCountRowSchema = z.object({
-  status: z.enum(COURSE_STATUSES),
-  total: z.coerce.number(),
-});
-export type CourseCountRow = z.infer<typeof courseCountRowSchema>;
-
-export const deletedCoursesSchema = z.object({
-  removed: z.number(),
-  removed_paths: z.array(z.string()),
-});

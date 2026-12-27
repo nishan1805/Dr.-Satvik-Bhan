@@ -1,6 +1,6 @@
 // Syllabus modules, preview lectures, features and FAQs of a course.
 import type { SharedItemKind } from "@/constants/enum";
-import { faqLibraryRowSchema, featureLibraryRowSchema } from "@/constants/schema-courses";
+import { faqLibraryRowSchema, featureLibraryRowSchema } from "@/constants/schema-course-rows";
 import { createUntypedAdminClient } from "@/lib/supabase";
 
 /** Postgres: the row points at something that does not exist. */

@@ -3,30 +3,21 @@ import { COURSE_BUCKET, COURSE_LIMITS } from "@/constants";
 import {
   COURSE_CATEGORY_LABELS,
   COURSE_LANGUAGE_LABELS,
-  COURSE_MODE_LABELS,
   COURSE_STATUSES,
   COURSE_STATUS_LABELS,
-  ERROR_CODES,
-  HTTP_STATUS,
   STUDENT_TYPE_LABELS,
   type CourseStatus,
 } from "@/constants/enum";
 import { toLikePattern } from "@/constants/regex";
 import type { CourseOption, CourseRow, OptionsQuery } from "@/constants/schema";
-import type {
-  CourseListQuery,
-  CourseListRow,
-  CourseStatusChange,
-} from "@/constants/schema-courses";
-import { AppError } from "@/lib/errors";
-import { clampPage, pageRange, toCsv } from "@/lib/utils";
+import type { CourseListRow } from "@/constants/schema-course-rows";
+import type { CourseListQuery, CourseStatusChange } from "@/constants/schema-courses";
+import { clampPage, pageRange, toCsv, toModeNames } from "@/lib/utils";
 import { COURSE_RESPONSES } from "@/messages";
 import * as media from "@/modules/media/media.service";
-import { findMissing, freeSlug, incomplete, requireCourse } from "./course-editor.service";
+import { freeSlug, requireCourse } from "./course-editor.service";
+import { findMissing, incomplete, isLive, notFound, toModeFees } from "./course-rules";
 import * as repository from "./courses.repository";
-
-const notFound = () =>
-  new AppError(ERROR_CODES.notFound, COURSE_RESPONSES.notFound, HTTP_STATUS.notFound);
 
 const toOption = ({ id, name, leads }: CourseRow): CourseOption => ({
   id,
@@ -51,12 +42,11 @@ const toSummary = (row: CourseListRow) => ({
   id: row.id,
   name: row.name,
   category: row.category,
-  mode: row.mode,
+  modes: toModeFees(row.course_modes),
   durationLabel: row.duration_label,
   language: row.language,
   studentType: row.student_type,
   targetYears: row.target_years,
-  feeInr: row.fee_inr,
   isFeeTba: row.is_fee_tba,
   status: row.status,
   isVisible: row.is_visible,
@@ -95,8 +85,6 @@ export async function listCourses(query: CourseListQuery): Promise<CoursePage> {
     : await repository.findCourseList(filters, pageRange(page, pageSize));
   return { courses: shown.map(toSummary), counts, total, page, pageSize };
 }
-
-const isLive = (status?: CourseStatus) => status === "PUBLISHED" || status === "UPCOMING";
 
 function statusMessage({ status, isVisible }: CourseStatusChange): string {
   if (status) return COURSE_RESPONSES[status.toLowerCase() as Lowercase<CourseStatus>];
@@ -162,12 +150,16 @@ const CSV_HEADINGS = [
 const toCsvRow = (row: CourseListRow) => [
   row.name,
   row.category ? COURSE_CATEGORY_LABELS[row.category] : "",
-  row.mode ? COURSE_MODE_LABELS[row.mode] : "",
+  toModeNames(toModeFees(row.course_modes)),
   row.target_years.join(", "),
   row.duration_label ?? "",
   row.language ? COURSE_LANGUAGE_LABELS[row.language] : "",
   row.student_type ? STUDENT_TYPE_LABELS[row.student_type] : "",
-  row.is_fee_tba ? "TBA" : String(row.fee_inr ?? ""),
+  row.is_fee_tba
+    ? "TBA"
+    : toModeFees(row.course_modes)
+        .map(({ feeInr }) => feeInr ?? "-")
+        .join(" / "),
   COURSE_STATUS_LABELS[row.status],
   row.is_visible ? "Yes" : "No",
 ];

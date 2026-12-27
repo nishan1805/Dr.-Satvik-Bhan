@@ -80,6 +80,7 @@ Copy `.env.example` to `.env`; real `.env*` files are git-ignored.
 
 - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` — server only.
 - `SUPABASE_DB_URL` — only for applying migrations; the app never reads it.
+- On Vercel, a production build applies new migrations before building (`vercel.json`, `scripts/migrate-on-deploy.mjs`). Set `SUPABASE_DB_URL` there for Production only, using the **Session pooler** string: Vercel cannot reach the direct connection.
 - `NEXT_PUBLIC_SITE_URL` — browser safe.
 
 ## Status

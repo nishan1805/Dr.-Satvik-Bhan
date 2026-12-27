@@ -212,3 +212,13 @@ export const LIVE_CLASS_ACCESS_LABELS: Record<LiveClassAccess, string> = {
   LIVE: "Live only",
   RECORDED: "Recorded only",
 };
+
+/** Ranges of the dashboard's enquiry trend. */
+export const TREND_RANGES = ["7d", "30d", "custom"] as const;
+export type TrendRange = (typeof TREND_RANGES)[number];
+
+export const TREND_RANGE_LABELS: Record<TrendRange, string> = {
+  "7d": "Last 7 days",
+  "30d": "Last 30 days",
+  custom: "Custom",
+};

@@ -1,4 +1,4 @@
-import { TIME_ZONE_OFFSET } from "@/constants";
+import { DASHBOARD_LIMITS, LEAD_EXPORT, TIME_ZONE_OFFSET } from "@/constants";
 import {
   ERROR_CODES,
   FOLLOW_UP_CHANNEL_LABELS,
@@ -211,9 +211,50 @@ export async function scheduleFollowUp(
   if (!(await repository.saveFollowUp(id, adminId, followUp))) throw missing();
 }
 
-/** The chosen leads as a CSV file. */
-export async function exportLeads(ids: string[]): Promise<string> {
-  const rows = await repository.findLeadsByIds(ids);
+const NO_FILTERS = { pattern: null, courseId: null, from: null, to: null };
+
+/** Leads per status, received between two instants; null means "no limit". */
+export const countLeads = (from: string | null, to: string | null) =>
+  countByStatus({ ...NO_FILTERS, from, to });
+
+/** The latest enquiries. */
+export async function findRecentLeads(): Promise<Lead[]> {
+  const range = { from: 0, to: DASHBOARD_LIMITS.recentLeads - 1 };
+  return (await repository.findLeads(NO_FILTERS, null, range)).map(toLead);
+}
+
+export type DueFollowUp = Lead & {
+  dueAt: string;
+  channel: LeadRow["follow_up_channel"];
+  followUpNote: string | null;
+};
+
+/** Follow-ups due today or earlier: the first few and how many there are. */
+export async function findDueFollowUps(now = new Date()) {
+  const tomorrow = startOfDay(addDays(toLocalDate(now), 1)).toISOString();
+  const { rows, total } = await repository.findDueFollowUps(tomorrow, DASHBOARD_LIMITS.followUps);
+  const followUps: DueFollowUp[] = rows.map((row) => ({
+    ...toLead(row),
+    // The query only returns leads with a time.
+    dueAt: row.follow_up_at as string,
+    channel: row.follow_up_channel,
+    followUpNote: row.follow_up_note,
+  }));
+  return { followUps, total };
+}
+
+/** The newest leads of the last days, for a download with nothing ticked. */
+function findExportRows(now: Date): Promise<LeadRow[]> {
+  const from = startOfDay(addDays(toLocalDate(now), 1 - LEAD_EXPORT.days)).toISOString();
+  return repository.findLeads({ ...NO_FILTERS, from }, null, {
+    from: 0,
+    to: LEAD_EXPORT.maxRows - 1,
+  });
+}
+
+/** The chosen leads, or else the recent ones, as a CSV file. */
+export async function exportLeads(ids?: string[], now = new Date()): Promise<string> {
+  const rows = ids ? await repository.findLeadsByIds(ids) : await findExportRows(now);
   const cells = rows.map((row) => [
     row.full_name,
     row.phone,

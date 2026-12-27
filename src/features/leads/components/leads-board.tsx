@@ -15,16 +15,14 @@ import {
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import type { LeadStatus } from "@/constants/enum";
 import { API_V1_PATH, LEADS_API, LEADS_PATH } from "@/constants/paths";
-import { useLeadAction, useLeadsFilters } from "@/features/leads/hooks/use-leads";
-import { apiPatch } from "@/lib/api-client";
+import { useLeadsFilters } from "@/features/leads/hooks/use-leads";
 import { LEADS_MESSAGES } from "@/messages";
 import type { LeadPage } from "@/modules/leads/leads.service";
-import type { Lead, LeadListQuery } from "@/constants/schema";
+import type { LeadListQuery } from "@/constants/schema";
 import { leadsHref } from "../leads-url";
-import { DeleteLeadsDialog, FollowUpDialog } from "./lead-dialogs";
-import { LeadDrawer } from "./lead-drawer";
+import { LeadOverlays, useLeadRowActions } from "./lead-overlays";
 import { LeadStatusItems } from "./lead-parts";
-import { leadColumns, type LeadActions } from "./leads-table";
+import { leadColumns } from "./leads-table";
 
 /** Actions on the ticked leads. */
 function LeadsBulkBar({
@@ -105,29 +103,18 @@ export function LeadsBoard({
   query: LeadListQuery;
   now: number;
 }) {
-  const { run, isPending: isChanging } = useLeadAction();
+  const lead = useLeadRowActions();
   const { setFilters } = useLeadsFilters(query);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [detailId, setDetailId] = useState<string | null>(null);
-  const [scheduling, setScheduling] = useState<Lead | null>(null);
-  const [deleting, setDeleting] = useState<Lead[] | null>(null);
-  const chosen = data.leads.filter((lead) => selected.has(lead.id));
-  const ids = chosen.map((lead) => lead.id);
+  const chosen = data.leads.filter((row) => selected.has(row.id));
+  const ids = chosen.map((row) => row.id);
   const clear = () => setSelected(new Set());
-  const changeStatus = (leadIds: string[], status: LeadStatus) =>
-    run(() => apiPatch(LEADS_API.bulk, { ids: leadIds, status }));
-  const actions: LeadActions = {
-    view: (lead) => setDetailId(lead.id),
-    changeStatus: (lead, status) => void changeStatus([lead.id], status),
-    schedule: setScheduling,
-    remove: (lead) => setDeleting([lead]),
-  };
   return (
     <>
       {data.total ? (
         <>
           <DataTable
-            columns={leadColumns(actions, now, (data.page - 1) * data.pageSize + 1)}
+            columns={leadColumns(lead.actions, now, (data.page - 1) * data.pageSize + 1)}
             rows={data.leads}
             rowId={(lead) => lead.id}
             selected={selected}
@@ -145,34 +132,13 @@ export function LeadsBoard({
       {ids.length > 0 && (
         <LeadsBulkBar
           ids={ids}
-          isChanging={isChanging}
-          onStatus={(status) => void changeStatus(ids, status)}
-          onDelete={() => setDeleting(chosen)}
+          isChanging={lead.isChanging}
+          onStatus={(status) => void lead.changeStatus(ids, status)}
+          onDelete={() => lead.setDeleting(chosen)}
           onClear={clear}
         />
       )}
-      {/* Outside the list, so they stay open when a change empties a filtered list. */}
-      {detailId && (
-        <LeadDrawer
-          id={detailId}
-          now={now}
-          isChanging={isChanging}
-          onStatus={(lead, status) => void changeStatus([lead.id], status)}
-          onSchedule={setScheduling}
-          onClose={() => setDetailId(null)}
-        />
-      )}
-      {scheduling && <FollowUpDialog lead={scheduling} onClose={() => setScheduling(null)} />}
-      {deleting && (
-        <DeleteLeadsDialog
-          leads={deleting}
-          onClose={() => setDeleting(null)}
-          onDeleted={() => {
-            setDeleting(null);
-            clear();
-          }}
-        />
-      )}
+      <LeadOverlays state={lead} now={now} onDeleted={clear} />
     </>
   );
 }

@@ -70,6 +70,23 @@ export async function countLeadsByStatus(filters: LeadFilters): Promise<StatusCo
   return (data as unknown[]).map((row) => statusCountRowSchema.parse(row));
 }
 
+/** Follow-ups due before `before`, the latest due first, and how many there are. */
+export async function findDueFollowUps(
+  before: string,
+  limit: number,
+): Promise<{ rows: LeadRow[]; total: number }> {
+  const { data, error, count } = await createUntypedAdminClient()
+    .from("leads")
+    .select(COLUMNS, { count: "exact" })
+    .eq("status", "FOLLOW_UP")
+    .lt("follow_up_at", before)
+    .order("follow_up_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(limit);
+  if (error) fail("read", error.code);
+  return { rows: toRows(data), total: count ?? data.length };
+}
+
 /** The leads with these ids, newest first. */
 export async function findLeadsByIds(ids: string[]): Promise<LeadRow[]> {
   const { data, error } = await table()

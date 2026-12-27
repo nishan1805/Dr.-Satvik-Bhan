@@ -92,6 +92,13 @@ export async function listBanners(query: BannerListQuery, now = new Date()): Pro
   return { banners: shown.map((row) => toBanner(row, today)), counts, total, page, pageSize };
 }
 
+/** Home page banners that are live or still to come, by start date. */
+export async function listHeroSchedule(today: string) {
+  const range = { startsOn: null, endsOn: null, excludeId: null, today };
+  const rows = await repository.findHeroClashes(range);
+  return rows.map((row) => ({ name: row.name, startsOn: row.starts_on, endsOn: row.ends_on }));
+}
+
 /** What a save is about to write, before any file is uploaded. */
 type Draft = Omit<repository.BannerColumns, "desktop_asset_id" | "mobile_asset_id">;
 type Save = {

@@ -89,6 +89,16 @@ export const BATCHES_API = {
   duplicate: (id: string) => `/batches/${id}/duplicate`,
 } as const;
 
+/** What needs attention, relative to API_V1_PATH. */
+export const ATTENTION_API = "/attention";
+
+/** Leads of the last 30 days with a status, the list's default period. */
+export const leadsByStatusPath = (status: string) => `/leads?status=${status}`;
+
+/** Leads with a status received up to a day; without one, whenever they came in. */
+export const leadsReceivedPath = (status: string, upTo?: string) =>
+  `/leads?status=${status}&range=custom${upTo ? `&to=${upTo}` : ""}`;
+
 /** Banner endpoints, relative to API_V1_PATH. */
 export const BANNERS_API = {
   list: "/banners",

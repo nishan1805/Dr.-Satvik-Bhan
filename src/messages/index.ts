@@ -264,3 +264,4 @@ export * from "./courses";
 export * from "./gallery";
 export * from "./leads";
 export * from "./batches";
+export * from "./dashboard";

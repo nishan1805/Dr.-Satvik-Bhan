@@ -214,7 +214,8 @@ export const exportQuerySchema = z.object({
   ids: z
     .string()
     .transform((value) => value.split(","))
-    .pipe(idList),
+    .pipe(idList)
+    .optional(),
 });
 
 const noteRowSchema = z.object({

@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useToast } from "@/components";
-import { SESSION_EXPIRED_REASON } from "@/constants";
+import { QUERY_KEYS, SESSION_EXPIRED_REASON } from "@/constants";
 import { ERROR_CODES } from "@/constants/enum";
 import { LOGIN_PATH } from "@/constants/paths";
 import type { ApiResponse } from "@/types";
@@ -51,7 +51,9 @@ export function useApiAction({ inForm = false, queryKeys = [] as readonly string
       if (result.ok || !inForm) toast(result.message, result.ok ? "success" : "error");
       if (!result.ok) return;
       router.refresh();
-      await Promise.all(queryKeys.map((key) => queries.invalidateQueries({ queryKey: [key] })));
+      // Any change may add to or clear "Needs attention".
+      const stale = [QUERY_KEYS.attention, ...queryKeys];
+      await Promise.all(stale.map((key) => queries.invalidateQueries({ queryKey: [key] })));
     },
   });
   const { data } = mutation;

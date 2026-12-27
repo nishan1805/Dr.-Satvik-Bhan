@@ -15,7 +15,6 @@ flowchart TD
     Post --> Guard{"Rate limit and validation pass?"}
     Guard -->|"No"| Err["Show errors, keep typed values"]
     Guard -->|"Yes"| Save["Insert lead: NEW"]
-    Save --> Notify["Insert NEW_LEAD notification"]
     Save --> Ok(["'Our team will contact you'"])
 ```
 
@@ -109,7 +108,7 @@ Every enquiry, its follow-up and its notes. The only leads table.
 | `follow_up_at`          | timestamptz       | yes  |     | entered in Asia/Kolkata                             | Follow-up date * + Time * |
 | `follow_up_channel`     | follow_up_channel | yes  |     |                                                     | Channel                   |
 | `follow_up_note`        | text              | yes  |     |                                                     | Reminder note             |
-| `follow_up_reminded_at` | timestamptz       | yes  |     | set by the reminder job                             |                           |
+| `follow_up_reminded_at` | timestamptz       | yes  |     | not used (no reminders)                             |                           |
 | `updated_by`            | uuid              | yes  | FK  | admin_profiles.id                                   |                           |
 | `received_at`           | timestamptz       | no   |     | default now()                                       | Received / Submitted      |
 | `updated_at`            | timestamptz       | no   |     | default now()                                       |                           |
@@ -123,7 +122,7 @@ Every enquiry, its follow-up and its notes. The only leads table.
 | `PATCH /api/v1/leads/[id]`         | Basic details                                              |
 | `PATCH /api/v1/leads/bulk`         | Status of one or many: `{ids, status}`, at most 50         |
 | `DELETE /api/v1/leads/bulk`        | Permanent delete of one or many: `{ids}`, at most 50       |
-| `GET /api/v1/leads/export?ids=`    | CSV of the ticked rows                                     |
+| `GET /api/v1/leads/export?ids=`    | CSV of the ticked rows; without `ids`, the last 30 days    |
 | `POST /api/v1/leads/[id]/notes`    | Add note                                                   |
 | `PUT /api/v1/leads/[id]/follow-up` | Schedule or replace the follow-up                          |
 | `GET /api/v1/courses?q=`           | Course dropdown: 10 options and `meta.total`               |
@@ -134,6 +133,6 @@ The admin list has no API: the page calls the service directly. Its URL takes `p
 - Search (`q`) matches name, phone or course label (contains, any case), each with a trigram index. The words must be in one of them, not spread across two.
 - Adding a note appends to `notes` in one database function, so two admins cannot overwrite each other.
 - Scheduling sets the `follow_up_*` columns, sets status FOLLOW_UP and appends an activity note, so earlier follow-ups stay in the history.
-- A reminder is sent only while status is FOLLOW_UP.
+- No reminder is sent. Due follow-ups are shown on the [Dashboard](02-dashboard.md), while status is FOLLOW_UP.
 - CSV export: escape cells that start with `= + - @` to block spreadsheet formula injection.
 - Phone, email and message are personal data: never logged, never in a public response.

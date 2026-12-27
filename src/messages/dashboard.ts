@@ -1,0 +1,96 @@
+// Copy of the dashboard and of "Needs attention".
+
+export const ATTENTION_MESSAGES = {
+  title: "Needs attention",
+  hint: "Things waiting for you",
+  loaded: "Loaded.",
+  open: (count: number) => (count ? `Needs attention: ${count}` : "Needs attention: nothing"),
+  noneTitle: "You are all caught up",
+  none: "Nothing is waiting for you.",
+  loading: "Loading",
+  followUps: (count: number) => (count === 1 ? "1 follow-up due" : `${count} follow-ups due`),
+  followUpsDetail: "Due today or overdue",
+  staleLeads: (count: number) =>
+    count === 1 ? "1 lead not contacted" : `${count} leads not contacted`,
+  staleLeadsDetail: (days: number) => `Received ${days} or more days ago, still New`,
+  batchStarted: (date: string) => `Start date ${date} has passed, still Upcoming`,
+  moreBatches: (count: number) =>
+    count === 1 ? "1 more batch has started" : `${count} more batches have started`,
+  moreBatchesDetail: "See the batches still marked Upcoming",
+  noBanner: "No home banner is live",
+  noBannerDetail: "The home page has no Hero banner today",
+  bannerEnds: (date: string) => `Home banner ends on ${date}`,
+  bannerEndsDetail: (name: string) => `Nothing follows "${name}"`,
+} as const;
+
+export const DASHBOARD_MESSAGES = {
+  title: "Dashboard",
+  refresh: "Refresh",
+  refreshing: "Refreshing…",
+  updated: (minutes: number) => {
+    if (minutes < 1) return "Last updated: just now";
+    return `Last updated: ${minutes === 1 ? "1 minute" : `${minutes} minutes`} ago`;
+  },
+  quickAction: "Quick action",
+  addCourse: "Add new course",
+  addBatch: "Add new batch",
+  addBanner: "Add banner",
+  exportLeads: "Export leads, last 30 days (CSV)",
+  loading: "Loading dashboard",
+  summary: "Summary",
+  widgetFailed: "This part could not be loaded. Use Refresh to try again.",
+  cards: {
+    today: "New leads today",
+    week: "Leads this week",
+    batches: "Active batches",
+    contact: "Leads to contact",
+    vsYesterday: "vs yesterday",
+    vsWeek: "vs last week",
+    noneToday: "No new leads today",
+    noneWeek: "No leads this week",
+    batchesNote: (open: number, upcoming: number) => `${open} open · ${upcoming} upcoming`,
+    contactNote: (fresh: number, followUp: number) => `${fresh} new · ${followUp} follow-up`,
+  },
+  trend: {
+    title: "Admissions enquiry trend",
+    ranges: "Range",
+    from: "From",
+    to: "To",
+    limit: (days: number) => `Up to ${days} days`,
+    point: (count: number) => (count === 1 ? "1 enquiry" : `${count} enquiries`),
+    day: "Day",
+    count: "Enquiries",
+    noneTitle: "No enquiry data yet",
+    none: "Lead trends will appear here once enquiries come in.",
+  },
+  followUps: {
+    title: "Today's follow-ups",
+    hint: "Due today and overdue",
+    viewAll: "View all",
+    overdue: "Overdue",
+    noneTitle: "No follow-up is due",
+    none: "Follow-ups you schedule on a lead show up here on their day.",
+  },
+  batches: {
+    title: "Upcoming batches",
+    hint: "Next batches by start date",
+    seeAll: "See all",
+    starts: (date: string) => `Starts ${date}`,
+    noneTitle: "No upcoming batches",
+    none: "Batches scheduled to start soon will show up here.",
+    add: "Add batch",
+  },
+  courses: {
+    title: "Course-wise enquiries",
+    hint: "Last 30 days, top 5",
+    none: "No enquiry has named a course in the last 30 days.",
+  },
+  status: { title: "Lead status", hint: "Leads received in the last 30 days" },
+  recent: {
+    title: "Recent leads",
+    hint: "Website enquiries and follow-ups",
+    viewAll: "View all",
+    noneTitle: "No leads received yet",
+    none: "New enquiries from your website will appear here automatically.",
+  },
+} as const;

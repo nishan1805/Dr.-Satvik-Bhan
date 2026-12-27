@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { LOGIN_PATH } from "@/constants/paths";
 import { ProfileMenu } from "@/features/auth/components/profile-menu";
+import { AttentionBell } from "@/features/dashboard/components/attention";
 import { AdminShell } from "@/features/navigation/admin-shell";
 import { readOnlyCookies } from "@/lib/session-cookies";
 import { findSessionAdmin } from "@/modules/auth/auth.service";
@@ -10,5 +11,11 @@ import { findSessionAdmin } from "@/modules/auth/auth.service";
 export default async function PanelLayout({ children }: Readonly<{ children: ReactNode }>) {
   const admin = await findSessionAdmin(await readOnlyCookies());
   if (!admin) redirect(LOGIN_PATH);
-  return <AdminShell account={<ProfileMenu admin={admin} />}>{children}</AdminShell>;
+  const account = (
+    <div className="flex items-center gap-3">
+      <AttentionBell />
+      <ProfileMenu admin={admin} />
+    </div>
+  );
+  return <AdminShell account={account}>{children}</AdminShell>;
 }

@@ -32,11 +32,14 @@ export function DropdownMenu({
   label,
   trigger,
   header,
+  width = "w-[236px]",
   children,
 }: {
   label: string;
   trigger: ReactNode;
   header?: ReactNode;
+  /** Width class of the menu. */
+  width?: string;
   children: (close: () => void) => ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -68,7 +71,7 @@ export function DropdownMenu({
         {trigger}
       </button>
       {isOpen && (
-        <PopoverPanel ref={panelRef} className="w-[236px]">
+        <PopoverPanel ref={panelRef} className={width}>
           {header}
           <div
             id={menuId}

@@ -28,15 +28,11 @@ erDiagram
     faqs ||--o{ course_faqs : "used in"
     courses o|..o{ batches : "scheduled as"
     courses o|..o{ leads : "interests"
-    leads o|..o{ notifications : "raises"
-    batches o|..o{ notifications : "raises"
     admin_profiles o|..o{ courses : "created by"
     admin_profiles o|..o{ courses : "updated by"
     admin_profiles o|..o{ batches : "created by"
     admin_profiles o|..o{ batches : "updated by"
     admin_profiles o|..o{ leads : "updated by"
-    admin_profiles ||--o{ notifications : "recipient id"
-    admin_profiles o|..o{ notifications : "actor id"
     admin_profiles o|..o{ banners : "created by"
     admin_profiles o|..o{ banners : "updated by"
     admin_profiles o|..o{ youtube_videos : "created by"
@@ -182,18 +178,6 @@ erDiagram
         timestamptz received_at
         timestamptz updated_at
     }
-    notifications {
-        uuid id PK
-        uuid recipient_id FK
-        notification_type type
-        text title
-        text body "nullable"
-        uuid lead_id FK "nullable"
-        uuid batch_id FK "nullable"
-        uuid actor_id FK "nullable"
-        timestamptz read_at "nullable"
-        timestamptz created_at
-    }
     banners {
         uuid id PK
         text name
@@ -237,7 +221,7 @@ erDiagram
 | Module                                 | Tables                                                                                                                  |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | [Authentication](01-authentication.md) | `auth_users`, `admin_profiles`                                                                                          |
-| [Dashboard](02-dashboard.md)           | `notifications` (all cards are calculated)                                                                              |
+| [Dashboard](02-dashboard.md)           | none (everything is calculated)                                                                                         |
 | [Leads](03-leads.md)                   | `leads`                                                                                                                 |
 | [Courses](04-courses.md)               | `courses`, `course_modes`, `syllabus_modules`, `preview_lectures`, `features`, `course_features`, `faqs`, `course_faqs` |
 | [Batches](05-batches.md)               | `batches`                                                                                                               |
@@ -286,15 +270,11 @@ One row per file in Supabase Storage.
 | `course_faqs.faq_id`             | `faqs`           | CASCADE   |
 | `batches.course_id`              | `courses`        | SET NULL  |
 | `leads.course_id`                | `courses`        | SET NULL  |
-| `notifications.lead_id`          | `leads`          | CASCADE   |
-| `notifications.batch_id`         | `batches`        | CASCADE   |
 | `courses.created_by`             | `admin_profiles` | SET NULL  |
 | `courses.updated_by`             | `admin_profiles` | SET NULL  |
 | `batches.created_by`             | `admin_profiles` | SET NULL  |
 | `batches.updated_by`             | `admin_profiles` | SET NULL  |
 | `leads.updated_by`               | `admin_profiles` | SET NULL  |
-| `notifications.recipient_id`     | `admin_profiles` | CASCADE   |
-| `notifications.actor_id`         | `admin_profiles` | SET NULL  |
 | `banners.created_by`             | `admin_profiles` | SET NULL  |
 | `banners.updated_by`             | `admin_profiles` | SET NULL  |
 | `youtube_videos.created_by`      | `admin_profiles` | SET NULL  |
@@ -307,7 +287,7 @@ One row per file in Supabase Storage.
 - Unique: `courses.slug`, `media_assets.storage_path`, `youtube_videos.youtube_video_id`, `gallery_photos.asset_id`.
 - Checks: fees `>= 0`; `original_fee_inr >= fee_inr`; `class_end_time > class_start_time`; `ends_on >= starts_on`.
 - Banner exclusion constraint: see [Banners](06-banners.md).
-- Indexes on every foreign key, plus `courses(status, is_visible)`, `courses(target_years)` (GIN), `batches(created_at, id)`, `batches(status)`, `batches(start_date)`, `batches(name)` (trigram), `leads(status, received_at)`, `notifications(recipient_id, read_at)`.
+- Indexes on every foreign key, plus `courses(status, is_visible)`, `courses(target_years)` (GIN), `batches(created_at, id)`, `batches(status)`, `batches(start_date)`, `batches(name)` (trigram), `leads(status, received_at)`.
 - `updated_at` is maintained by a trigger.
 - `admin_profiles` and `media_assets` reference each other: create both tables first, then add the two foreign keys.
-- Row Level Security is enabled on every table. Anonymous users get no direct access to `leads`, `notifications` or `admin_profiles`.
+- Row Level Security is enabled on every table. Anonymous users get no direct access to `leads` or `admin_profiles`.

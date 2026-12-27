@@ -1,5 +1,5 @@
 // The batches list, one batch's form and the row actions.
-import { BATCH_LIMITS } from "@/constants";
+import { BATCH_LIMITS, DASHBOARD_LIMITS } from "@/constants";
 import { BATCH_STATUSES, ERROR_CODES, HTTP_STATUS, type BatchStatus } from "@/constants/enum";
 import { toLikePattern } from "@/constants/regex";
 import type { BatchInput, BatchListQuery, BatchRow } from "@/constants/schema-batches";
@@ -148,4 +148,26 @@ export async function duplicateBatch(id: string, adminId: string): Promise<void>
 
 export async function removeBatch(id: string): Promise<void> {
   if (!(await repository.deleteBatch(id))) throw notFound();
+}
+
+/** Visible batches that are open and upcoming. */
+export async function countActiveBatches(): Promise<{ open: number; upcoming: number }> {
+  const [open, upcoming] = await Promise.all([
+    repository.countVisibleBatches("OPEN"),
+    repository.countVisibleBatches("UPCOMING"),
+  ]);
+  return { open, upcoming };
+}
+
+/** The next batches to start. */
+export async function listUpcomingBatches(today: string): Promise<Batch[]> {
+  const rows = await repository.findUpcomingBatches(today, DASHBOARD_LIMITS.upcomingBatches);
+  return rows.map(toBatch);
+}
+
+/** Batches still marked Upcoming after their start date: the first few and how many. */
+export async function listStartedBatches(today: string) {
+  const limit = DASHBOARD_LIMITS.attentionBatches;
+  const { rows, total } = await repository.findStartedBatches(today, limit);
+  return { batches: rows.map(toBatch), total };
 }

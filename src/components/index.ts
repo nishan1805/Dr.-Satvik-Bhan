@@ -36,6 +36,8 @@ export { Breadcrumb } from "./layout/breadcrumb";
 export { Card } from "./layout/card";
 export { PageHeader } from "./layout/page-header";
 export { Sidebar } from "./layout/sidebar";
+export { StatCard } from "./layout/stat-card";
+export type { StatTone } from "./layout/stat-card";
 export type { NavSection } from "./layout/sidebar";
 export { Topbar } from "./layout/topbar";
 export { ConfirmDialog } from "./overlay/confirm-dialog";

@@ -59,6 +59,48 @@ export async function countBatches(filters: BatchFilters): Promise<BatchCountRow
   return (data as unknown[]).map((row) => batchCountRowSchema.parse(row));
 }
 
+/** How many batches shown on the website have this status. */
+export async function countVisibleBatches(status: BatchRow["status"]): Promise<number> {
+  const { count, error } = await table()
+    .select("id", { count: "exact", head: true })
+    .eq("is_visible", true)
+    .eq("status", status);
+  if (error) fail("count", error.code);
+  return count ?? 0;
+}
+
+/** Visible batches that are not closed and start today or later; TBA ones come last. */
+export async function findUpcomingBatches(today: string, limit: number): Promise<BatchRow[]> {
+  const { data, error } = await view()
+    .select(COLUMNS)
+    .eq("is_visible", true)
+    .neq("status", "CLOSED")
+    .or(`start_date.gte.${today},start_date.is.null`)
+    .order("start_date", { ascending: true, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) fail("read", error.code);
+  return (data as unknown[]).map((row) => batchRowSchema.parse(row));
+}
+
+/** Visible batches still marked Upcoming after their start date, and how many there are. */
+export async function findStartedBatches(
+  today: string,
+  limit: number,
+): Promise<{ rows: BatchRow[]; total: number }> {
+  const { data, error, count } = await view()
+    .select(COLUMNS, { count: "exact" })
+    .eq("is_visible", true)
+    .eq("status", "UPCOMING")
+    .lt("start_date", today)
+    .order("start_date", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(limit);
+  if (error) fail("read", error.code);
+  const rows = (data as unknown[]).map((row) => batchRowSchema.parse(row));
+  return { rows, total: count ?? rows.length };
+}
+
 /** The batch, or null when there is none with that id. */
 export async function findBatch(id: string): Promise<BatchRow | null> {
   const { data, error } = await view().select(COLUMNS).eq("id", id).maybeSingle();

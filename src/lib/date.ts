@@ -69,6 +69,19 @@ const monthText = new Intl.DateTimeFormat("en-GB", {
 /** "27 Dec 2026" for a YYYY-MM-DD day. */
 export const formatDay = (day: string) => dayText.format(utcDay(day));
 
+const shortText = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+});
+const weekdayText = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short" });
+
+/** "27 Dec" for a YYYY-MM-DD day. */
+export const formatShortDay = (day: string) => shortText.format(utcDay(day));
+
+/** "Sun" for a YYYY-MM-DD day. */
+export const formatWeekday = (day: string) => weekdayText.format(utcDay(day));
+
 /** "December 2026" for any day of that month. */
 export const formatMonth = (day: string) => monthText.format(utcDay(day));
 

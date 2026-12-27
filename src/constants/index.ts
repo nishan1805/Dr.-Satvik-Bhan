@@ -78,6 +78,7 @@ export const QUERY_KEYS = {
   courseOptions: "course-options",
   courseTerms: "course-terms",
   videoLookup: "video-lookup",
+  attention: "attention",
 } as const;
 
 /** Field limits of a banner; they match the checks in the database. */
@@ -163,3 +164,20 @@ export const WEBSITE_COURSE_PATH = "/courses/";
 
 /** Field limits of a batch; they match the checks in the database. */
 export const BATCH_LIMITS = { name: 120, venue: 300 } as const;
+
+/** How much each dashboard widget shows, and when something needs attention. */
+export const DASHBOARD_LIMITS = {
+  followUps: 5,
+  recentLeads: 4,
+  upcomingBatches: 3,
+  topCourses: 5,
+  attentionBatches: 5,
+  /** Days counted by the course and status widgets. */
+  periodDays: 30,
+  maxTrendDays: 90,
+  staleLeadDays: 2,
+  bannerEndingDays: 3,
+} as const;
+
+/** Most rows the "export recent leads" file holds. */
+export const LEAD_EXPORT = { days: 30, maxRows: 1000 } as const;

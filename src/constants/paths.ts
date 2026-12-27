@@ -53,6 +53,8 @@ export const NEW_COURSE_PATH = "/courses/new";
 export const editCoursePath = (id: string, step?: number) =>
   `/courses/${id}/edit${step ? `?step=${step}` : ""}`;
 export const BATCHES_PATH = "/batches";
+export const NEW_BATCH_PATH = "/batches/new";
+export const editBatchPath = (id: string) => `/batches/${id}/edit`;
 export const BANNERS_PATH = "/banners";
 export const VIDEOS_PATH = "/youtube-videos";
 export const GALLERY_PATH = "/gallery";
@@ -77,6 +79,14 @@ export const COURSES_API = {
   bulk: "/courses/bulk",
   export: "/courses/export",
   uploadUrls: "/courses/upload-urls",
+} as const;
+
+/** Batch endpoints, relative to API_V1_PATH. */
+export const BATCHES_API = {
+  list: "/batches",
+  batch: (id: string) => `/batches/${id}`,
+  status: (id: string) => `/batches/${id}/status`,
+  duplicate: (id: string) => `/batches/${id}/duplicate`,
 } as const;
 
 /** Banner endpoints, relative to API_V1_PATH. */

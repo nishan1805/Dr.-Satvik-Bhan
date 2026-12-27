@@ -18,27 +18,29 @@ const HEAD = "whitespace-nowrap px-2.5 py-3 text-left text-xs font-semibold uppe
 const BODY = "px-2.5 py-4 text-sm text-text max-lg:whitespace-nowrap";
 // Row actions stay in view while the other columns scroll under them.
 const PINNED = "bg-inherit lg:sticky lg:right-0";
+const NONE: ReadonlySet<string> = new Set();
 
-/** Table with row selection. It keeps its columns on small screens and scrolls sideways. */
+/** Table, with row selection when `onSelect` is given. It keeps its columns on small screens and scrolls sideways. */
 export function DataTable<Row>({
   columns,
   rows,
   rowId,
-  selected,
+  selected = NONE,
   labels,
   onSelect,
 }: {
   columns: Column<Row>[];
   rows: Row[];
   rowId: (row: Row) => string;
-  selected: ReadonlySet<string>;
-  labels: { selectAll: string; select: (row: Row) => string };
-  onSelect: (selected: Set<string>) => void;
+  selected?: ReadonlySet<string>;
+  labels?: { selectAll: string; select: (row: Row) => string };
+  onSelect?: (selected: Set<string>) => void;
 }) {
   const ids = rows.map(rowId);
   const count = ids.filter((id) => selected.has(id)).length;
+  const selection = onSelect && labels ? { onSelect, labels } : null;
   const toggle = (id: string, isOn: boolean) =>
-    onSelect(new Set(isOn ? [...selected, id] : [...selected].filter((other) => other !== id)));
+    onSelect?.(new Set(isOn ? [...selected, id] : [...selected].filter((other) => other !== id)));
   return (
     <>
       <p className="px-4 pb-2 text-[11px] text-subtle lg:hidden">{UI_MESSAGES.scrollHint}</p>
@@ -48,14 +50,16 @@ export function DataTable<Row>({
         <table className="w-full border-collapse">
           <thead className="border-y border-line-soft">
             <tr className="bg-panel">
-              <th scope="col" className="w-14 pl-2">
-                <Checkbox
-                  label={labels.selectAll}
-                  checked={count > 0 && count === ids.length}
-                  mixed={count > 0 && count < ids.length}
-                  onChange={(isOn) => onSelect(new Set(isOn ? ids : []))}
-                />
-              </th>
+              {selection && (
+                <th scope="col" className="w-14 pl-2">
+                  <Checkbox
+                    label={selection.labels.selectAll}
+                    checked={count > 0 && count === ids.length}
+                    mixed={count > 0 && count < ids.length}
+                    onChange={(isOn) => selection.onSelect(new Set(isOn ? ids : []))}
+                  />
+                </th>
+              )}
               {columns.map((column) => (
                 <th
                   key={column.key}
@@ -75,13 +79,15 @@ export function DataTable<Row>({
                   key={id}
                   className={`border-b border-line-soft ${selected.has(id) ? "bg-brand-50" : "bg-white"}`}
                 >
-                  <td className="w-14 pl-2">
-                    <Checkbox
-                      label={labels.select(row)}
-                      checked={selected.has(id)}
-                      onChange={(isOn) => toggle(id, isOn)}
-                    />
-                  </td>
+                  {selection && (
+                    <td className="w-14 pl-2">
+                      <Checkbox
+                        label={selection.labels.select(row)}
+                        checked={selected.has(id)}
+                        onChange={(isOn) => toggle(id, isOn)}
+                      />
+                    </td>
+                  )}
                   {columns.map((column) => (
                     <td
                       key={column.key}

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Button, Icon, Modal, ModalFooter, PageHeader, Toggle } from "@/components";
+import { Breadcrumb, Button, Modal, ModalFooter, PageHeader } from "@/components";
 import { COURSES_PATH, editCoursePath } from "@/constants/paths";
 import { COURSE_FORM_MESSAGES as TEXT, COURSES_MESSAGES } from "@/messages";
 
@@ -92,24 +92,6 @@ function ExitDialog({
   );
 }
 
-function Crumbs({ name, onLeave }: { name: string; onLeave: (href: string) => void }) {
-  return (
-    <nav aria-label={TEXT.breadcrumb} className="flex items-center gap-2 text-xs">
-      <button
-        type="button"
-        className="min-h-11 text-subtle hover:text-text sm:min-h-8"
-        onClick={() => onLeave(COURSES_PATH)}
-      >
-        {COURSES_MESSAGES.title}
-      </button>
-      <Icon name="chevron-left" className="size-3 rotate-180 text-subtle" />
-      <span aria-current="page" className="truncate font-medium text-text">
-        {name}
-      </span>
-    </nav>
-  );
-}
-
 /**
  * Heading, step list and the step itself. Leaving with something unsaved asks first.
  * `children` is given `leave`, for its own links.
@@ -134,7 +116,12 @@ export function WizardShell({
   const go = () => target && router.push(target);
   return (
     <main className="flex flex-col gap-4 p-4 pb-24 sm:p-8 sm:pb-24">
-      <Crumbs name={course?.name ?? TEXT.addCrumb} onLeave={leave} />
+      <Breadcrumb
+        label={TEXT.breadcrumb}
+        parent={COURSES_MESSAGES.title}
+        current={course?.name ?? TEXT.addCrumb}
+        onParent={() => leave(COURSES_PATH)}
+      />
       <PageHeader
         title={isNew ? TEXT.addTitle : TEXT.editTitle}
         intro={lastSaved ? TEXT.lastSaved(lastSaved) : isNew ? TEXT.addIntro : undefined}
@@ -157,55 +144,6 @@ export function WizardShell({
         />
       )}
     </main>
-  );
-}
-
-/** A white block of the wizard with its heading. */
-export function Card({
-  title,
-  hint,
-  action,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className="flex flex-col gap-4 rounded-xl border border-line-soft bg-white p-4 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
-          {hint && <p className="text-xs text-subtle">{hint}</p>}
-        </div>
-        {action}
-      </header>
-      {children}
-    </section>
-  );
-}
-
-/** A labelled on / off setting with its explanation. */
-export function SwitchRow({
-  label,
-  hint,
-  isOn,
-  onChange,
-}: {
-  label: string;
-  hint: string;
-  isOn: boolean;
-  onChange: (isOn: boolean) => void;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-t border-line-soft pt-3">
-      <div className="flex flex-col">
-        <span className="text-sm font-medium text-text">{label}</span>
-        <span className="text-xs text-subtle">{hint}</span>
-      </div>
-      <Toggle label={label} isOn={isOn} onChange={onChange} />
-    </div>
   );
 }
 

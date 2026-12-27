@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useWatch, type UseFormReturn } from "react-hook-form";
-import { TextInput } from "@/components";
+import { TextInput, Card, SwitchRow } from "@/components";
 import { COURSE_MODE_LABELS, type CourseMode } from "@/constants/enum";
 import { COURSES_API, editCoursePath } from "@/constants/paths";
 import { coursePricingSchema } from "@/constants/schema-courses";
@@ -11,7 +11,7 @@ import { apiPatch } from "@/lib/api-client";
 import { COURSE_FORM_MESSAGES as TEXT } from "@/messages";
 import type { CourseDetail } from "@/modules/courses/course-editor.service";
 import { useStepForm } from "../hooks/use-courses";
-import { Card, StepFooter, SwitchRow, WizardShell } from "./wizard-shell";
+import { StepFooter, WizardShell } from "./wizard-shell";
 
 type ModeFee = { mode: CourseMode; feeInr: string; originalFeeInr: string };
 type Values = {

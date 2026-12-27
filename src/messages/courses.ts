@@ -23,6 +23,7 @@ export const COURSE_VALIDATION = {
 
 /** Messages the course API sends. */
 export const COURSE_RESPONSES = {
+  loaded: "Course loaded.",
   created: "Draft saved.",
   saved: "Course saved.",
   notFound: "That course no longer exists.",
@@ -70,6 +71,7 @@ export const COURSES_MESSAGES = {
     language: "Language",
     student: "Student type",
     fee: "Fee",
+    batches: "Batches",
     status: "Status",
     visible: "Visible",
     actions: "Actions",
@@ -95,9 +97,9 @@ export const COURSES_MESSAGES = {
   deleteSelected: "Delete",
   deleteTitle: (count: number) => (count === 1 ? "Delete course?" : `Delete ${count} courses?`),
   deleteOne: (name: string) =>
-    `"${name}" and its syllabus, lectures and files will be permanently deleted. Its leads are kept.`,
+    `"${name}" and its syllabus, lectures and files will be permanently deleted. Its leads are kept; its batches are kept but hidden.`,
   deleteMany: (count: number) =>
-    `${count} courses with their syllabus, lectures and files will be permanently deleted. Their leads are kept.`,
+    `${count} courses with their syllabus, lectures and files will be permanently deleted. Their leads are kept; their batches are kept but hidden.`,
   confirmDelete: "Delete",
   deleting: "Deleting…",
   cancel: "Cancel",

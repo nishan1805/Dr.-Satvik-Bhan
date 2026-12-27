@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FileUpload, Icon, TextInput } from "@/components";
+import { FileUpload, Icon, TextInput, Card } from "@/components";
 import { COURSE_UPLOADS, WEBSITE_COURSE_PATH } from "@/constants";
 import { COURSES_API, editCoursePath } from "@/constants/paths";
 import { courseSeoSchema } from "@/constants/schema-courses";
@@ -12,7 +12,7 @@ import type { CourseDetail } from "@/modules/courses/course-editor.service";
 import { faqItems, lectureItems } from "../course-items";
 import { sendWithFile, useFileChange, useStepForm } from "../hooks/use-courses";
 import { ItemSection } from "./item-section";
-import { Card, StepFooter, WizardShell } from "./wizard-shell";
+import { StepFooter, WizardShell } from "./wizard-shell";
 
 type Values = { slug: string; pageTitle: string };
 

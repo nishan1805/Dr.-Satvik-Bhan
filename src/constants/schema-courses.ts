@@ -10,30 +10,17 @@ import {
 } from "@/constants/enum";
 import { COURSE_SLUG, parseClock } from "@/constants/regex";
 import { listQueryShape } from "@/constants/schema";
+import {
+  amount,
+  emptyToNull,
+  fee,
+  hasNoRepeats,
+  isFeeOrderValid,
+  optionalChoice,
+  optionalText,
+  requiredText,
+} from "@/constants/schema-fields";
 import { COURSE_VALIDATION as MESSAGES } from "@/messages";
-
-// A cleared form field sends "", which means "no value".
-const emptyToNull = (value: unknown) => (value === "" ? null : value);
-
-const optionalText = (max: number) =>
-  z.preprocess(emptyToNull, z.string().trim().max(max, MESSAGES.tooLong(max)).nullable());
-
-const requiredText = (max: number, message: string) =>
-  z.string().trim().min(1, message).max(max, MESSAGES.tooLong(max));
-
-const optionalChoice = <const Values extends readonly string[]>(values: Values) =>
-  z.preprocess(emptyToNull, z.enum(values).nullable());
-
-const amount = (max: number, message: string) =>
-  z.preprocess(emptyToNull, z.coerce.number(message).min(0, message).max(max, message).nullable());
-
-const fee = amount(COURSE_LIMITS.fee, MESSAGES.fee);
-
-const hasNoRepeats = (values: string[]) => new Set(values).size === values.length;
-
-type Fees = { feeInr?: number | null; originalFeeInr?: number | null };
-const isFeeOrderValid = ({ feeInr, originalFeeInr }: Fees) =>
-  feeInr == null || originalFeeInr == null || originalFeeInr >= feeInr;
 
 /** The price of one mode. */
 const modeFee = z

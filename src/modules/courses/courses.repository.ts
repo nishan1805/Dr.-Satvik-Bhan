@@ -1,5 +1,6 @@
 import { FILTER_QUOTED_SPECIAL } from "@/constants/regex";
 import { courseRowSchema, type CourseRow } from "@/constants/schema";
+import { courseTermsRowSchema, type CourseTermsRow } from "@/constants/schema-batches";
 import {
   courseCountRowSchema,
   courseDetailRowSchema,
@@ -13,11 +14,15 @@ import {
 import type { CourseListQuery } from "@/constants/schema-courses";
 import { createUntypedAdminClient } from "@/lib/supabase";
 
-const OPTION_COLUMNS = "id, name, leads(count)";
+const OPTION_COLUMNS = "id, name, leads(count), batches(count)";
+const TERMS_COLUMNS =
+  "id, name, duration_label, allow_instalments, is_fee_tba, " +
+  "course_modes(mode, fee_inr, original_fee_inr)";
 
 const LIST_COLUMNS =
   "id, name, category, duration_label, language, student_type, target_years, " +
-  "is_fee_tba, status, is_visible, course_modes(mode, fee_inr, original_fee_inr), " +
+  "is_fee_tba, status, is_visible, batches(count), " +
+  "course_modes(mode, fee_inr, original_fee_inr), " +
   "thumbnail:media_assets!courses_thumbnail_asset_id_fkey(id, storage_path, file_name, size_bytes)";
 
 const DETAIL_COLUMNS =
@@ -66,6 +71,13 @@ export async function findCourseById(id: string): Promise<CourseRow | null> {
   const { data, error } = await table().select(OPTION_COLUMNS).eq("id", id).maybeSingle();
   if (error) fail("read", error.code);
   return data ? courseRowSchema.parse(data) : null;
+}
+
+/** What a batch takes from its course, or null when there is none with that id. */
+export async function findCourseTerms(id: string): Promise<CourseTermsRow | null> {
+  const { data, error } = await table().select(TERMS_COLUMNS).eq("id", id).maybeSingle();
+  if (error) fail("read", error.code);
+  return data ? courseTermsRowSchema.parse(data) : null;
 }
 
 /** One page of the courses list, newest first. */

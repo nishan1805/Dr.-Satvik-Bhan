@@ -34,6 +34,7 @@ export const courseListRowSchema = z.object({
   target_years: z.array(z.number()),
   course_modes: z.array(modeRowSchema),
   is_fee_tba: z.boolean(),
+  batches: z.array(z.object({ count: z.number() })),
   status: z.enum(COURSE_STATUSES),
   is_visible: z.boolean(),
   thumbnail: fileRow,

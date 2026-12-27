@@ -5,7 +5,7 @@ import { DATE_RANGES, DATE_RANGE_LABELS, type DateRange } from "@/constants/enum
 import { useLeadsFilters } from "@/features/leads/hooks/use-leads";
 import { LEADS_MESSAGES } from "@/messages";
 import type { LeadListQuery } from "@/constants/schema";
-import { CourseSelect, type ChosenCourse } from "./lead-parts";
+import { CourseSelect, type ChosenCourse } from "@/features/courses/components/course-select";
 
 const RANGES = DATE_RANGES.map((value) => ({ value, label: DATE_RANGE_LABELS[value] }));
 
@@ -26,6 +26,7 @@ export function LeadsToolbar({
         onSearch={(q) => setFilters({ q })}
       />
       <CourseSelect
+        count={(course) => course.leadCount}
         variant="filter"
         label={LEADS_MESSAGES.course}
         emptyLabel={LEADS_MESSAGES.allCourses}

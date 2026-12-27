@@ -131,7 +131,7 @@ export const COURSE_CATEGORY_LABELS: Record<CourseCategory, string> = {
   OPTIONAL_SUBJECT: "Optional Subject",
 };
 
-/** Matches the `delivery_mode` database enum. A course has exactly one. */
+/** Matches the `delivery_mode` database enum. A course can have several; a batch has one. */
 export const COURSE_MODES = ["ONLINE", "OFFLINE", "HYBRID"] as const;
 export type CourseMode = (typeof COURSE_MODES)[number];
 
@@ -178,3 +178,37 @@ export const COURSE_ITEM_KINDS = ["modules", "lectures", "features", "faqs"] as 
 export type CourseItemKind = (typeof COURSE_ITEM_KINDS)[number];
 /** The two kinds that are shared between courses, so they are ticked rather than owned. */
 export type SharedItemKind = "features" | "faqs";
+
+/** Matches the `batch_status` database enum, in the order of the list tabs. */
+export const BATCH_STATUSES = ["OPEN", "UPCOMING", "CLOSED"] as const;
+export type BatchStatus = (typeof BATCH_STATUSES)[number];
+
+export const BATCH_STATUS_LABELS: Record<BatchStatus, string> = {
+  OPEN: "Open",
+  UPCOMING: "Upcoming",
+  CLOSED: "Closed",
+};
+
+/** Matches the `weekday` database enum, Monday first. */
+export const WEEKDAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+
+export const WEEKDAY_LABELS: Record<Weekday, string> = {
+  MON: "Mon",
+  TUE: "Tue",
+  WED: "Wed",
+  THU: "Thu",
+  FRI: "Fri",
+  SAT: "Sat",
+  SUN: "Sun",
+};
+
+/** Matches the `live_class_access` database enum. */
+export const LIVE_CLASS_ACCESS = ["LIVE_RECORDED", "LIVE", "RECORDED"] as const;
+export type LiveClassAccess = (typeof LIVE_CLASS_ACCESS)[number];
+
+export const LIVE_CLASS_ACCESS_LABELS: Record<LiveClassAccess, string> = {
+  LIVE_RECORDED: "Live + Recorded",
+  LIVE: "Live only",
+  RECORDED: "Recorded only",
+};

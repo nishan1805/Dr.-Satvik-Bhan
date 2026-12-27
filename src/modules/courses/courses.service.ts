@@ -19,10 +19,11 @@ import { freeSlug, requireCourse } from "./course-editor.service";
 import { findMissing, incomplete, isLive, notFound, toModeFees } from "./course-rules";
 import * as repository from "./courses.repository";
 
-const toOption = ({ id, name, leads }: CourseRow): CourseOption => ({
+const toOption = ({ id, name, leads, batches }: CourseRow): CourseOption => ({
   id,
   name,
   leadCount: leads[0]?.count ?? 0,
+  batchCount: batches[0]?.count ?? 0,
 });
 
 /** Courses for a dropdown: one small page, filtered by what was typed. */
@@ -38,6 +39,23 @@ export async function findCourse(id: string): Promise<CourseOption | null> {
   return row ? toOption(row) : null;
 }
 
+/** The modes, prices and duration of a course, or null when it does not exist. */
+export async function getCourseTerms(id: string) {
+  const row = await repository.findCourseTerms(id);
+  return (
+    row && {
+      id: row.id,
+      name: row.name,
+      durationLabel: row.duration_label,
+      allowInstalments: row.allow_instalments,
+      isFeeTba: row.is_fee_tba,
+      modes: toModeFees(row.course_modes),
+    }
+  );
+}
+
+export type CourseTerms = NonNullable<Awaited<ReturnType<typeof getCourseTerms>>>;
+
 const toSummary = (row: CourseListRow) => ({
   id: row.id,
   name: row.name,
@@ -48,6 +66,7 @@ const toSummary = (row: CourseListRow) => ({
   studentType: row.student_type,
   targetYears: row.target_years,
   isFeeTba: row.is_fee_tba,
+  batchCount: row.batches[0]?.count ?? 0,
   status: row.status,
   isVisible: row.is_visible,
   thumbnailUrl: row.thumbnail && media.fileUrl(COURSE_BUCKET, row.thumbnail.storage_path),

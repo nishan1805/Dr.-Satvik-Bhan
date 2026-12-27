@@ -307,7 +307,7 @@ One row per file in Supabase Storage.
 - Unique: `courses.slug`, `media_assets.storage_path`, `youtube_videos.youtube_video_id`, `gallery_photos.asset_id`.
 - Checks: fees `>= 0`; `original_fee_inr >= fee_inr`; `class_end_time > class_start_time`; `ends_on >= starts_on`.
 - Banner exclusion constraint: see [Banners](06-banners.md).
-- Indexes on every foreign key, plus `courses(status, is_visible)`, `courses(target_years)` (GIN), `batches(created_at)`, `batches(status, start_date)`, `leads(status, received_at)`, `notifications(recipient_id, read_at)`.
+- Indexes on every foreign key, plus `courses(status, is_visible)`, `courses(target_years)` (GIN), `batches(created_at, id)`, `batches(status)`, `batches(start_date)`, `batches(name)` (trigram), `leads(status, received_at)`, `notifications(recipient_id, read_at)`.
 - `updated_at` is maintained by a trigger.
 - `admin_profiles` and `media_assets` reference each other: create both tables first, then add the two foreign keys.
 - Row Level Security is enabled on every table. Anonymous users get no direct access to `leads`, `notifications` or `admin_profiles`.

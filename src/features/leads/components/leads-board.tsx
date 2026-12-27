@@ -23,7 +23,7 @@ import type { Lead, LeadListQuery } from "@/constants/schema";
 import { leadsHref } from "../leads-url";
 import { DeleteLeadsDialog, FollowUpDialog } from "./lead-dialogs";
 import { LeadDrawer } from "./lead-drawer";
-import { StatusMenuItems } from "./lead-parts";
+import { LeadStatusItems } from "./lead-parts";
 import { leadColumns, type LeadActions } from "./leads-table";
 
 /** Actions on the ticked leads. */
@@ -62,7 +62,7 @@ function LeadsBulkBar({
           }
         >
           {(close) => (
-            <StatusMenuItems
+            <LeadStatusItems
               onPick={(status) => {
                 close();
                 onStatus(status);

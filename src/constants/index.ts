@@ -76,6 +76,7 @@ export const TOAST_DURATION_MS = 4000;
 export const QUERY_KEYS = {
   lead: "lead",
   courseOptions: "course-options",
+  courseTerms: "course-terms",
   videoLookup: "video-lookup",
 } as const;
 
@@ -159,3 +160,6 @@ export const LECTURE_HOSTS = ["upclass.in", "youtube.com", "youtu.be"] as const;
 
 /** Where a course page lives on the website, before its slug. */
 export const WEBSITE_COURSE_PATH = "/courses/";
+
+/** Field limits of a batch; they match the checks in the database. */
+export const BATCH_LIMITS = { name: 120, venue: 300 } as const;

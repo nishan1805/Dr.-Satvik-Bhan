@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Checkbox, ConfirmDialog, Icon } from "@/components";
+import { Button, Checkbox, ConfirmDialog, Icon, Card } from "@/components";
 import type { CourseItemKind } from "@/constants/enum";
 import { COURSES_API } from "@/constants/paths";
 import { apiDelete, apiPut } from "@/lib/api-client";
 import { COURSE_FORM_MESSAGES, COURSE_ITEM_MESSAGES as TEXT } from "@/messages";
 import { useCourseAction } from "../hooks/use-courses";
 import { ItemDialog, type ItemValues } from "./item-dialog";
-import { Card } from "./wizard-shell";
 
 export type Item = {
   id: string;

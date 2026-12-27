@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useWatch, type UseFormReturn } from "react-hook-form";
-import { ImageUpload, MultiSelect, Select, TextInput } from "@/components";
+import { ImageUpload, MultiSelect, Select, TextInput, Card } from "@/components";
 import {
   COURSE_CATEGORIES,
   COURSE_CATEGORY_LABELS,
@@ -20,7 +20,7 @@ import { toOptions } from "@/lib/utils";
 import { COURSE_FORM_MESSAGES as TEXT } from "@/messages";
 import type { CourseDetail } from "@/modules/courses/course-editor.service";
 import { sendWithFile, useFileChange, useStepForm } from "../hooks/use-courses";
-import { Card, StepFooter, WizardShell } from "./wizard-shell";
+import { StepFooter, WizardShell } from "./wizard-shell";
 
 type Values = {
   name: string;

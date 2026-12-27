@@ -2,14 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button } from "@/components";
+import { Button, Card, SwitchRow } from "@/components";
 import { COURSE_STATUSES, type CourseStatus } from "@/constants/enum";
 import { COURSES_API, COURSES_PATH, editCoursePath } from "@/constants/paths";
 import { apiPatch } from "@/lib/api-client";
 import { COURSE_REVIEW_MESSAGES as TEXT } from "@/messages";
 import type { CourseDetail } from "@/modules/courses/course-editor.service";
 import { useCourseAction } from "../hooks/use-courses";
-import { Card, SwitchRow, WizardShell } from "./wizard-shell";
+import { WizardShell } from "./wizard-shell";
 
 /** A new course cannot be closed before it has ever been open. */
 const DRAFT_CHOICES: CourseStatus[] = ["PUBLISHED", "UPCOMING", "DRAFT"];

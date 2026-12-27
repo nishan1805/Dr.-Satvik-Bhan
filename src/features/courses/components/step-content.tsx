@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useWatch } from "react-hook-form";
-import { Textarea } from "@/components";
+import { Textarea, Card } from "@/components";
 import { COURSE_LIMITS } from "@/constants";
 import { COURSES_API, editCoursePath } from "@/constants/paths";
 import { courseDescriptionsSchema } from "@/constants/schema-courses";
@@ -12,7 +12,7 @@ import type { CourseDetail } from "@/modules/courses/course-editor.service";
 import { featureItems, moduleItems } from "../course-items";
 import { useStepForm } from "../hooks/use-courses";
 import { ItemSection } from "./item-section";
-import { Card, StepFooter, WizardShell } from "./wizard-shell";
+import { StepFooter, WizardShell } from "./wizard-shell";
 
 type Values = { shortDescription: string; longDescription: string };
 

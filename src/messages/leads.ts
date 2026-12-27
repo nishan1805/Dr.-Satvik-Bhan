@@ -10,7 +10,6 @@ export const LEADS_MESSAGES = {
   course: "Course",
   allCourses: "All courses",
   noCourse: "No course",
-  searchCourses: "Search courses…",
   dates: "Dates",
   from: "From",
   to: "To",

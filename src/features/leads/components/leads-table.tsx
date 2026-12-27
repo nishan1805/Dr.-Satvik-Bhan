@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/date";
 import { initials } from "@/lib/utils";
 import { LEADS_MESSAGES } from "@/messages";
 import type { Lead } from "@/constants/schema";
-import { useCopy, StatusMenuItems, CopyButton, LeadStatusBadge } from "./lead-parts";
+import { useCopy, LeadStatusItems, CopyButton, LeadStatusBadge } from "./lead-parts";
 
 export type LeadActions = {
   view: (lead: Lead) => void;
@@ -78,7 +78,7 @@ function MenuItems({
         label={LEADS_MESSAGES.copyPhone}
         onClick={pick(() => copy(phone, LEADS_MESSAGES.phoneCopied(phone)))}
       />
-      <StatusMenuItems
+      <LeadStatusItems
         current={lead.status}
         onPick={(status) =>
           pick(() => status !== lead.status && actions.changeStatus(lead, status))()

@@ -11,7 +11,8 @@ import { apiPatch } from "@/lib/api-client";
 import { applyFieldErrors } from "@/lib/utils";
 import { LEADS_MESSAGES } from "@/messages";
 import { leadDetailsSchema, type LeadDetail, type LeadDetailsInput } from "@/constants/schema";
-import { CopyButton, CourseSelect, type ChosenCourse } from "./lead-parts";
+import { CourseSelect, type ChosenCourse } from "@/features/courses/components/course-select";
+import { CopyButton } from "./lead-parts";
 
 type FormValues = {
   fullName: string;
@@ -119,6 +120,7 @@ export function LeadDetails({ lead }: { lead: LeadDetail }) {
         {...form.register("email")}
       />
       <CourseSelect
+        count={(course) => course.leadCount}
         variant="field"
         label={LEADS_MESSAGES.courseInterest}
         emptyLabel={LEADS_MESSAGES.noCourse}

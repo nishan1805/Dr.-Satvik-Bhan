@@ -251,11 +251,12 @@ export const courseRowSchema = z.object({
   id: z.string(),
   name: z.string(),
   leads: z.array(z.object({ count: z.number() })),
+  batches: z.array(z.object({ count: z.number() })),
 });
 export type CourseRow = z.infer<typeof courseRowSchema>;
 
 /** One option of the course dropdown. */
-export type CourseOption = { id: string; name: string; leadCount: number };
+export type CourseOption = { id: string; name: string; leadCount: number; batchCount: number };
 
 /** A lead as the list shows it. */
 export type Lead = {

@@ -1,19 +1,26 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useForm, type DefaultValues, type FieldValues, type Resolver } from "react-hook-form";
+import type { DefaultValues, FieldValues } from "react-hook-form";
 import type { z } from "zod";
-import { COURSE_LIMITS, COURSE_UPLOADS, QUERY_KEYS, type CourseFileKind } from "@/constants";
+import {
+  COURSE_LIMITS,
+  COURSE_UPLOADS,
+  QUERY_KEYS,
+  SEARCH_DEBOUNCE_MS,
+  type CourseFileKind,
+} from "@/constants";
 import { ERROR_CODES } from "@/constants/enum";
 import { COURSES_API } from "@/constants/paths";
+import type { CourseOption } from "@/constants/schema";
 import type { CourseListQuery } from "@/constants/schema-courses";
 import type { UploadTarget } from "@/constants/schema-gallery";
-import { apiPost, apiUploadFile } from "@/lib/api-client";
-import { useApiAction, useListFilters } from "@/lib/use-list";
-import { applyFieldErrors } from "@/lib/utils";
+import { apiGetList, apiPost, apiUploadFile } from "@/lib/api-client";
+import { useApiAction, useDebouncedValue, useListFilters } from "@/lib/use-list";
+import { useSchemaForm } from "@/lib/use-schema-form";
 import { COURSE_FORM_MESSAGES, COURSE_VALIDATION } from "@/messages";
-import type { ApiError, ApiResponse, ApiSuccess } from "@/types";
+import type { ApiError, ApiResponse } from "@/types";
 import { coursesHref } from "../courses-url";
 
 export function useCoursesFilters(query: CourseListQuery) {
@@ -71,23 +78,39 @@ export async function sendWithFile(
   return send({ path: target.data.path, fileName });
 }
 
-/** The form of a wizard step: validates, saves and shows the server's field errors. */
+/** The form of a wizard step. */
 export function useStepForm<Values extends FieldValues>(options: {
   schema: z.ZodType;
   defaultValues: DefaultValues<Values>;
   save: (values: Values) => Promise<ApiResponse<unknown>>;
 }) {
-  // `raw` keeps what was typed; the server applies the same schema to it.
-  const resolver = zodResolver(options.schema as z.ZodType<Values, Values>, undefined, {
-    raw: true,
-  }) as unknown as Resolver<Values>;
-  const form = useForm<Values>({ resolver, defaultValues: options.defaultValues });
-  const action = useCourseAction({ inForm: true });
-  const submit = (onSaved: (result: ApiSuccess<unknown>) => void) =>
-    form.handleSubmit(async (values) => {
-      const result = await action.run(() => options.save(values));
-      if (result.ok) return onSaved(result);
-      applyFieldErrors(form.setError, result.error.fields);
-    })();
-  return { form, submit, isSaving: action.isPending, errorMessage: action.errorMessage };
+  return useSchemaForm<Values>({ ...options, action: useCourseAction({ inForm: true }) });
+}
+
+/** Course options, loaded when the dropdown opens and searched on the server. */
+export function useCourseOptions() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const settled = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
+  const { data, isFetching } = useQuery({
+    queryKey: [QUERY_KEYS.courseOptions, settled],
+    queryFn: () =>
+      apiGetList<CourseOption>(`${COURSES_API.list}?${new URLSearchParams({ q: settled })}`),
+    enabled: isOpen,
+    placeholderData: keepPreviousData,
+  });
+  const onOpenChange = (next: boolean) => {
+    setIsOpen(next);
+    if (!next) setSearch("");
+  };
+  return {
+    isOpen,
+    onOpenChange,
+    search,
+    setSearch,
+    courses: data?.ok ? data.data : [],
+    total: data?.ok ? data.meta.total : 0,
+    error: data && !data.ok ? data.message : undefined,
+    isLoading: isFetching || settled !== search.trim(),
+  };
 }

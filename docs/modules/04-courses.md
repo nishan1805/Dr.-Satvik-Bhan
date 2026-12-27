@@ -324,7 +324,7 @@ There is no target year table: each course keeps its years in `courses.target_ye
 - One Zod schema per step for the form; publishing also checks category, at least one mode, URL slug, and each mode's fee and the checkout URL unless the fee is TBA. A course that is on the website cannot lose one of these. A mode added to such a course in step 1 has no fee until step 2 is saved, and step 2 does not save without it.
 - Each write is one statement or one database function. Steps 1 and 2 use two: the course, then its modes and prices. If the second fails the step shows an error, and saving again completes it.
 - A thumbnail or brochure goes straight from the browser to storage; the server reads its first bytes before recording it.
-- "Batches" column is a count from `batches.course_id`, added with the Batches module. Deleting a course will then also hide its batches.
+- "Batches" column is a count from `batches.course_id`. Deleting a course also hides its batches.
 - Slug is generated from the name, editable, unique.
 
 ## 8. Where this differs from the Figma design
@@ -340,4 +340,4 @@ There is no target year table: each course keeps its years in `courses.target_ye
 
 Built: the database (migration `20261227100000`), the list, the five wizard steps and the edit screen.
 
-Built later: "Preview" and "View live page" (with the website), the "Batches" count (with the Batches module).
+Built later: "Preview" and "View live page" (with the website).

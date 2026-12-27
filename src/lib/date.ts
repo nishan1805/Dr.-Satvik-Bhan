@@ -1,4 +1,5 @@
 import { TIME_ZONE, TIME_ZONE_OFFSET } from "@/constants";
+import { WEEKDAYS, WEEKDAY_LABELS, type Weekday } from "@/constants/enum";
 import { ANY_SPACE } from "@/constants/regex";
 
 const DAY_MS = 86_400_000;
@@ -95,3 +96,24 @@ export function monthGrid(day: string): { blanks: number; days: string[] } {
 
 /** The calendar year at the institute. */
 export const currentYear = (now = new Date()) => Number(toLocalDate(now).slice(0, 4));
+
+/** "7:00–10:00 AM", "10:30 AM–1:30 PM" or "9:30 AM onwards"; "" without a start. */
+export function formatTimeRange(start: string | null, end: string | null): string {
+  if (!start) return "";
+  const from = formatTime(start);
+  if (!end) return `${from} onwards`;
+  const to = formatTime(end);
+  const [clockPart, period] = from.split(" ");
+  return `${period && to.endsWith(period) ? clockPart : from}–${to}`;
+}
+
+/** "Mon–Sat" for days in a row, otherwise "Mon, Wed, Fri". Takes them in week order. */
+export function formatWeekdays(days: Weekday[]): string {
+  if (!days.length) return "";
+  const first = WEEKDAYS.indexOf(days[0]);
+  const isRun = days.every((day, index) => WEEKDAYS.indexOf(day) === first + index);
+  if (isRun && days.length > 1) {
+    return `${WEEKDAY_LABELS[days[0]]}–${WEEKDAY_LABELS[days[days.length - 1]]}`;
+  }
+  return days.map((day) => WEEKDAY_LABELS[day]).join(", ");
+}

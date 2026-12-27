@@ -5,6 +5,7 @@ import {
   Icon,
   MENU_ITEM_CLASS,
   StatusBadge,
+  StatusMenuItems,
   Toggle,
   type BadgeTone,
   type Column,
@@ -38,7 +39,7 @@ export type CourseActions = {
   remove: (course: CourseSummary) => void;
 };
 
-function StatusItems({
+function RowMenuItems({
   course,
   actions,
   close,
@@ -48,27 +49,48 @@ function StatusItems({
   close: () => void;
 }) {
   return (
-    <div role="group" aria-label={TEXT.changeStatus} className="border-y border-line-soft py-1">
-      <p className="px-2.5 py-1 text-[11px] font-semibold uppercase text-subtle">
-        {TEXT.changeStatus}
-      </p>
-      {COURSE_STATUSES.map((status) => (
-        <button
-          key={status}
-          type="button"
-          role="menuitemradio"
-          aria-checked={course.status === status}
-          className={`${MENU_ITEM_CLASS} justify-between ${course.status === status ? "bg-brand-50" : ""}`}
-          onClick={() => {
-            close();
-            if (status !== course.status) actions.setStatus(course, status);
-          }}
-        >
+    <>
+      <Link role="menuitem" href={editCoursePath(course.id)} className={MENU_ITEM_CLASS}>
+        <Icon name="edit" className="size-4" />
+        {TEXT.edit}
+      </Link>
+      <button
+        type="button"
+        role="menuitem"
+        className={MENU_ITEM_CLASS}
+        onClick={() => {
+          close();
+          actions.duplicate(course);
+        }}
+      >
+        <Icon name="copy" className="size-4" />
+        {TEXT.duplicate}
+      </button>
+      <StatusMenuItems
+        label={TEXT.changeStatus}
+        statuses={COURSE_STATUSES}
+        current={course.status}
+        badge={(status) => (
           <StatusBadge tone={STATUS_TONES[status]} label={COURSE_STATUS_LABELS[status]} />
-          {course.status === status && <Icon name="check" className="size-3.5 text-brand-500" />}
-        </button>
-      ))}
-    </div>
+        )}
+        onPick={(status) => {
+          close();
+          if (status !== course.status) actions.setStatus(course, status);
+        }}
+      />
+      <button
+        type="button"
+        role="menuitem"
+        className={`${MENU_ITEM_CLASS} text-danger`}
+        onClick={() => {
+          close();
+          actions.remove(course);
+        }}
+      >
+        <Icon name="trash" className="size-4" />
+        {TEXT.delete}
+      </button>
+    </>
   );
 }
 
@@ -82,39 +104,7 @@ function RowMenu({ course, actions }: { course: CourseSummary; actions: CourseAc
         </span>
       }
     >
-      {(close) => (
-        <>
-          <Link role="menuitem" href={editCoursePath(course.id)} className={MENU_ITEM_CLASS}>
-            <Icon name="edit" className="size-4" />
-            {TEXT.edit}
-          </Link>
-          <button
-            type="button"
-            role="menuitem"
-            className={MENU_ITEM_CLASS}
-            onClick={() => {
-              close();
-              actions.duplicate(course);
-            }}
-          >
-            <Icon name="copy" className="size-4" />
-            {TEXT.duplicate}
-          </button>
-          <StatusItems course={course} actions={actions} close={close} />
-          <button
-            type="button"
-            role="menuitem"
-            className={`${MENU_ITEM_CLASS} text-danger`}
-            onClick={() => {
-              close();
-              actions.remove(course);
-            }}
-          >
-            <Icon name="trash" className="size-4" />
-            {TEXT.delete}
-          </button>
-        </>
-      )}
+      {(close) => <RowMenuItems course={course} actions={actions} close={close} />}
     </DropdownMenu>
   );
 }
@@ -175,6 +165,7 @@ const detailColumns: Column<CourseSummary>[] = [
     header: HEAD.fee,
     cell: (row) => <span className="whitespace-nowrap">{fee(row)}</span>,
   },
+  { key: "batches", header: HEAD.batches, cell: (row) => row.batchCount },
   {
     key: "status",
     header: HEAD.status,

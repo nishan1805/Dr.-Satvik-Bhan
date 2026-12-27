@@ -15,9 +15,6 @@ export const AUTH_API = {
   changePassword: "/auth/change-password",
 } as const;
 
-/** Health probe, relative to API_V1_PATH. */
-export const HEALTH_API = "/health";
-
 /** Public sign-in route. */
 export const LOGIN_PATH = "/login";
 
@@ -41,8 +38,6 @@ export const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   `${API_V1_PATH}${AUTH_API.login}`,
   `${API_V1_PATH}${AUTH_API.forgotPassword}`,
   `${API_V1_PATH}${AUTH_API.resetPassword}`,
-  // Guarded by its own shared secret, not by an admin session.
-  `${API_V1_PATH}${HEALTH_API}`,
 ]);
 
 /** Admin sections. */

@@ -30,12 +30,6 @@ export const ADMIN_MESSAGES = {
   description: "Administration panel.",
 } as const;
 
-/** User-facing sentences for the health module. */
-export const HEALTH_MESSAGES = {
-  healthy: "Service is healthy.",
-  invalidResponse: "The health payload could not be produced.",
-} as const;
-
 /** Generic labels used by shared components. */
 export const UI_MESSAGES = {
   showPassword: "Show password",

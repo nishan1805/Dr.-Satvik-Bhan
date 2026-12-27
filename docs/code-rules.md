@@ -286,12 +286,11 @@ The checklist in section 12 is stricter (file 300, function 40, component 150); 
 ### 9.4 Route protection: deny by default
 
 1. Every page and API route is protected unless it is on the public list in `src/constants/paths.ts`.
-2. Public now: `/login`, `/forgot-password`, `/reset-password`, their auth API routes, the `/` placeholder, `/robots.txt`, `/sitemap.xml` and `/api/v1/health` (see item 6). Website routes are added to the list when the website starts.
+2. Public now: `/login`, `/forgot-password`, `/reset-password`, their auth API routes, the `/` placeholder, `/robots.txt` and `/sitemap.xml`. Website routes are added to the list when the website starts.
 3. `src/proxy.ts` matches all routes except static assets and verifies the Supabase session. A cookie merely existing is not enough.
 4. Every admin route handler and Server Action also calls one shared `requireAdmin()` (session, active admin, role). The proxy alone is not security.
 5. Signed out: a page redirects to `/login?next=…`; an API returns 401 in the standard envelope. `next` MUST be a path on this site.
-6. Service-to-service routes (`/api/v1/health`) keep `requireInternalAccess`.
-7. Each new route is tested signed out before it is called done.
+6. Each new route is tested signed out before it is called done.
 
 ## 10. Testing and tooling
 

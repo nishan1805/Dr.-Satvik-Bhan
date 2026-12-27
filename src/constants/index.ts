@@ -13,9 +13,6 @@ export const PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
 /** Largest page size a client may request. */
 export const MAX_PAGE_SIZE = 100;
 
-/** Header that carries the shared secret on service-to-service calls. */
-export const INTERNAL_SECRET_HEADER = "x-internal-secret";
-
 /** Cookie that holds the Supabase auth session (chunked as name.0, name.1 …). */
 export const SESSION_COOKIE_NAME = "upsc-admin-session";
 
@@ -34,9 +31,6 @@ export const RATE_LIMITS = {
   resetPassword: { limit: 5, windowMs: 15 * MINUTE_MS },
   changePassword: { limit: 5, windowMs: 15 * MINUTE_MS },
 } as const;
-
-/** Status value reported by a healthy service. */
-export const HEALTHY_STATUS = "ok" as const;
 
 /** Options a dropdown filled from the API shows at once (code-rules 9.3). */
 export const DROPDOWN_PAGE_SIZE = 10;

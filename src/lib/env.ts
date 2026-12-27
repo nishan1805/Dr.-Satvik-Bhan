@@ -6,7 +6,6 @@ const serverEnvSchema = z.object({
   SUPABASE_URL: z.string().url(),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   SUPABASE_SECRET_KEY: z.string().min(1),
-  API_INTERNAL_SECRET: z.string().min(1),
   // Without it videos still work, but their length and channel are not shown.
   YOUTUBE_API_KEY: z.string().optional(),
 });

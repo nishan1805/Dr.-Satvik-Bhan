@@ -37,15 +37,6 @@ export const paginationSchema = z.object({
 /** Validated input for a paginated list request. */
 export type PaginationInput = z.infer<typeof paginationSchema>;
 
-/** Response schema for the health probe. */
-export const healthResponseSchema = z.object({
-  status: z.literal("ok"),
-  time: z.string().datetime(),
-});
-
-/** Response type for the health probe. */
-export type HealthResponse = z.infer<typeof healthResponseSchema>;
-
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email(VALIDATION_MESSAGES.email));
 
 const requiredPasswordSchema = z

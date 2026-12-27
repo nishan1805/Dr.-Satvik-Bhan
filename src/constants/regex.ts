@@ -1,5 +1,6 @@
-import { DIAL_CODE } from "./index";
-import { WHATSAPP_URL } from "./paths";
+// With ".ts": `scripts/create-admin.mjs` loads this file in plain Node, which needs it.
+import { DIAL_CODE } from "./index.ts";
+import { WHATSAPP_URL } from "./paths.ts";
 
 // Every regular expression, and the small text helpers built on them.
 
